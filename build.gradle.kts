@@ -27,10 +27,6 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT")
     implementation("org.bstats:bstats-bukkit:3.1.0")
-    constraints {
-        implementation("org.incendo:cloud-bom:2.1.0")
-        implementation("org.incendo:cloud-minecraft-bom:2.0.1")
-    }
 
     //implementation(kotlin("reflect"))
     //implementation(kotlin("stdlib"))
@@ -45,8 +41,8 @@ dependencies {
         exclude(group = "org.yaml", module = "snakeyaml")
     }
     implementation("com.github.Exlll.ConfigLib:configlib-yaml:v4.6.1")
-    implementation("eu.sporedev:sporeapi-acf:11.0.8")
-    implementation("eu.sporedev:sporeapi-paper:11.0.8")
+    implementation("eu.sporedev:sporeapi-acf:11.0.9")
+    implementation("eu.sporedev:sporeapi-paper:11.0.9")
     implementation("xyz.xenondevs.invui:invui-kotlin:2.5.1")
     compileOnly("org.dizitart:nitrite:4.3.2")
     compileOnly(platform("org.dizitart:nitrite-bom:4.3.2"))

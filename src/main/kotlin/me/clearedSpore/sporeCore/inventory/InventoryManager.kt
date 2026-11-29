@@ -87,7 +87,7 @@ object InventoryManager {
     fun addPlayerInventory(player: Player, storeReason: String = ""): InventoryData {
         val id = UUID.randomUUID().toString()
         val data = InventoryData.fromPlayer(player, id, player.location, storeReason)
-        putCached(data)
+        Tasks.runAsync { putCached(data) }
         return data
     }
 

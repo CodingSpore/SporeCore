@@ -37,7 +37,8 @@ class HealCommand : SporeCommand() {
 
         if (targets == null) {
             check(sender is Player) { Logger.error("You must specify a target.") }
-            sender.sendSuccessMessage("You have been fed!")
+            sender.sendSuccessMessage("You have been healed!")
+            sender.health = sender.maxHealth
             sender.foodLevel = 20 ; sender.saturation = 20f
             return
         }

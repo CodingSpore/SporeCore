@@ -1,13 +1,17 @@
 package me.clearedSpore.sporeCore.features.chat.channel
 
+import me.clearedSpore.sporeAPI.exception.LoggedException
+import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
+import me.clearedSpore.sporeAPI.util.Webhook
 import me.clearedSpore.sporeCore.ChannelConfig
 import me.clearedSpore.sporeCore.ChatChannelsConfig
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.ChatService
 import me.clearedSpore.sporeCore.features.chat.channel.`object`.Channel
+import me.clearedSpore.sporeCore.features.discord.DiscordService
 import me.clearedSpore.sporeCore.features.setting.impl.ChannelMessagesSetting
 import me.clearedSpore.sporeCore.user.User
 import me.clearedSpore.sporeCore.user.UserManager
@@ -62,6 +66,31 @@ object ChatChannelService {
                 }
             }
         }
+
+        val dcMessage = org.bukkit.ChatColor.stripColor(message)!!
+            .replace(Regex("&[0-9a-fk-orA-FK-OR]"), "")
+            .replace(Regex("<#[a-fA-F0-9]{6}>"), "")
+            .replace(Regex("<[a-zA-Z_:]+>"), "")
+            .replace("@", "")
+
+        val webhook = Webhook(channel.discordWebhook)
+            .setMessage(dcMessage)
+            .setProfileURL(DiscordService.getAvatarURL(player.uniqueId))
+            .setUsername("${player.name} (${config.general.serverName})")
+        Tasks.runAsync {
+            try {
+                webhook.send()
+            } catch (ex: Exception) {
+                throw LoggedException(
+                    userMessage = "Failed to send message to Discord.",
+                    internalMessage = "Failed to send message to Discord",
+                    channel = LoggedException.Channel.GENERAL,
+                    developerOnly = false,
+                    cause = ex
+                ).also { it.log() }
+            }
+        }
+
     }
 
 

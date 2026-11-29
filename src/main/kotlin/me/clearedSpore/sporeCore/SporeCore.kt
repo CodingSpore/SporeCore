@@ -377,10 +377,10 @@ class SporeCore : SporePlugin() {
         var manualListeners = 0
         server.pluginManager.registerEvents(TpsTask, this)
         manualListeners++
-        if (coreConfig.features.invRollback) {
-            server.pluginManager.registerEvents(InventoryListener(), this)
-            manualListeners++
-        }
+//        if (coreConfig.features.invRollback) {
+//            server.pluginManager.registerEvents(InventoryListener(), this)
+//            manualListeners++
+//        }
 
         Logger.info("Manually registered $manualListeners listeners")
 

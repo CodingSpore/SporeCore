@@ -5,8 +5,10 @@ import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.bold
 import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
+import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
+import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.firstPart
 import me.clearedSpore.sporeAPI.util.StringUtil.hasFlag
 import me.clearedSpore.sporeAPI.util.Webhook
@@ -16,6 +18,7 @@ import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuidStr
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
+import me.clearedSpore.sporeCore.features.chat.channel.`object`.Channel
 import me.clearedSpore.sporeCore.features.discord.DiscordService
 import me.clearedSpore.sporeCore.features.eco.EconomyService
 import me.clearedSpore.sporeCore.features.logs.LogsService
@@ -24,7 +27,10 @@ import me.clearedSpore.sporeCore.features.message.Message
 import me.clearedSpore.sporeCore.features.mode.ModeService
 import me.clearedSpore.sporeCore.features.punishment.PunishmentService
 import me.clearedSpore.sporeCore.features.punishment.`object`.PunishmentType
+import me.clearedSpore.sporeCore.features.setting.impl.ChannelMessagesSetting
 import me.clearedSpore.sporeCore.features.setting.impl.JoinMsgSetting
+import me.clearedSpore.sporeCore.features.setting.impl.LogsSetting
+import me.clearedSpore.sporeCore.features.setting.impl.PunishmentLogsSetting
 import me.clearedSpore.sporeCore.features.setting.impl.StaffmodeOnJoinSetting
 import me.clearedSpore.sporeCore.features.setting.impl.TryLogSetting
 import me.clearedSpore.sporeCore.features.vanish.VanishService
@@ -271,7 +277,19 @@ class UserListener : Listener {
             player.sendMessage("Enabled ${mode.name} mode".blue())
         }
 
+        if (player.hasPermission(Perm.MODE_ALLOW)) {
+            if (
+                !user.getSettingOrDefault(ChannelMessagesSetting()) ||
+                !user.getSettingOrDefault(LogsSetting()) ||
+                !user.getSettingOrDefault(PunishmentLogsSetting()) ||
+                !user.getSettingOrDefault(TryLogSetting())
+            ) {
+                Tasks.runLaterAsync(100) {
+                    player.sendErrorMessage("&lREMINDER: &r&#F50000You have some important staff settings disabled. If you wish to start receiving them again, use /settings!".legacyToMiniMessage())
+                }
 
+            }
+        }
 
         if (
             config.features.vanish &&

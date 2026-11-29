@@ -404,7 +404,6 @@ object PunishmentService {
             .replace("%user%", senderUser.playerName)
             .replace("%reason%", reason)
             .replace("%time%", timeLeft)
-            .translate()
     }
 
     fun buildAltEvasionScreen(user: User, altPunishment: Punishment): List<String> {

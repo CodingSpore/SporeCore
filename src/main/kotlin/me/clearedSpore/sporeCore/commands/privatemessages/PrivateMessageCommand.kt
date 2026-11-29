@@ -5,10 +5,12 @@ import co.aikar.commands.annotation.CommandAlias
 import co.aikar.commands.annotation.CommandCompletion
 import co.aikar.commands.annotation.Default
 import co.aikar.commands.annotation.Syntax
+import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
+import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Cooldown
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.joinWithSpaces
@@ -26,21 +28,23 @@ import me.clearedSpore.sporeCore.util.Util.noTranslate
 import org.bukkit.Bukkit
 import org.bukkit.Sound
 import org.bukkit.entity.Player
+import org.incendo.cloud.annotation.specifier.Greedy
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
 
-
-@CommandAlias("whisper|pm|msg|tell")
 class PrivateMessageCommand : SporeCommand() {
 
     @Command("whisper <player> <text>")
     @Command("pm <player> <text>")
     @Command("msg <player> <text>")
     @Command("tell <player> <text>")
-    fun onMessage(player: Player, @Argument("player", suggestions = "players") targetName: String, @Argument("text") messageParts: String) {
+    fun onMessage(
+        player: Player,
+        @Argument("player", suggestions = "players") target: Player,
+        @Argument("text") @Greedy messageParts: String
+    ) {
         var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val message: String = messageParts.joinWithSpaces()
-        val target = Bukkit.getPlayer(targetName)
         var targetSuffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
 
         if (Cooldown.isOnCooldown("msg_cooldown", player.uniqueId)) {
@@ -49,7 +53,7 @@ class PrivateMessageCommand : SporeCommand() {
         }
 
 
-        if (target == null || !target.isOnline) {
+        if (!target.isOnline) {
             player.sendErrorMessage("That player is not online!")
             return
         }
@@ -69,10 +73,10 @@ class PrivateMessageCommand : SporeCommand() {
         PMService.setLastSender(player, target)
 
         Cooldown.addCooldown("msg_cooldown", player.uniqueId)
-        player.sendMessage("You » $targetSuffix${target.name}&r&#1D91FF: &f".blue() + message.noTranslate())
+        player.sendMessage("You » $targetSuffix${target.name}&r&#1D91FF:".blue() + " ".white() + message.noTranslate())
         player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BELL, 1.0f, 1.0f)
 
-        target.sendMessage("$suffix${player.name}&r&#1D91FF » You: &f".blue() + message.noTranslate())
+        target.sendMessage("$suffix${player.name}&r&#1D91FF » You:".blue() + " ".white() + message.noTranslate())
         target.playSound(target, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f)
 
         for (recipient in Bukkit.getOnlinePlayers()) {

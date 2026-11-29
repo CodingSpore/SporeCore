@@ -4,13 +4,14 @@ import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.inventory.InventoryManager
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.PlayerDeathEvent
 
 class InventoryListener : Listener {
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     fun onDeath(event: PlayerDeathEvent) {
         val player = event.player
         val config = SporeCore.instance.coreConfig.inventories.storeReasons

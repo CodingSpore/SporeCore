@@ -50,9 +50,9 @@ data class InventoryData(
             return InventoryData(
                 id = id,
                 owner = player.uniqueId.toString(),
-                contents = inv.contents.toList(),
-                armor = inv.armorContents.toList(),
-                offhand = inv.itemInOffHand,
+                contents = inv.contents.clone().toList(),
+                armor = inv.armorContents.clone().toList(),
+                offhand = inv.itemInOffHand.clone(),
                 timestamp = System.currentTimeMillis(),
                 saveLocation = saveLocation?.rounded(),
                 experience = player.level,
