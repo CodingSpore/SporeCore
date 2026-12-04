@@ -21,7 +21,7 @@ class WarpItem(
 ) : Item() {
 
     override fun createItem(): ItemStack {
-        val item = ItemStack(Material.OAK_SIGN)
+        val item = ItemStack(warp.displayItem ?: Material.CHEST)
         val meta = item.itemMeta
 
         meta?.setDisplayName(warp.name.blue())
