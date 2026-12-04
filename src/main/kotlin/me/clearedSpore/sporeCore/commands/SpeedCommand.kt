@@ -30,7 +30,7 @@ class SpeedCommand : SporeCommand() {
     @Permission(Perm.SPEED)
     fun onSpeed(
         sender: CommandSender,
-        @Argument("speed") @Range(min = "1", max = "10") speed: Float,
+        @Argument("speed") @Range(min = "0", max = "10") speed: Float,
         @Argument("targets", suggestions = "players") targets: MultiplePlayerSelector?
     ) {
         if (targets == null) {
