@@ -41,7 +41,7 @@ class AltsCommand : SporeCommand() {
             return
         }
 
-        Tasks.runAsync(Runnable {
+        Tasks.runAsync {
             val alts: List<User> = if (useDeep) {
                 UserManager.getAltsDeep(targetUser)
             } else {
@@ -68,7 +68,7 @@ class AltsCommand : SporeCommand() {
 
                 sender.sendMessage("&f- ".translate() + "${user.playerName} ($onlineStatus | $punishmentStatus".blue() + ")".blue())
             }
-        })
+        }
     }
 
 }

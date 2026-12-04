@@ -37,7 +37,7 @@ class SettingsMenu(private val player: Player) : BasePaginatedMenu(SporeCore.ins
             return
         }
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
     override fun onInventoryClickEvent(clicker: Player, clickType: ClickType, event: InventoryClickEvent) {}

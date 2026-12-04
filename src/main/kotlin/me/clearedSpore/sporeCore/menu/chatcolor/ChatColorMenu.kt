@@ -18,13 +18,14 @@ class ChatColorMenu(private val player: Player) : BasePaginatedMenu(SporeCore.in
     override fun createItems() {
         val colorConfigs = SporeCore.instance.coreConfig.chat.chatColor.colors
 
-        colorConfigs.forEach { (key, colorConfig) ->
+        colorConfigs.forEach { (key, colorConfig) -> if (!colorConfig.isGradient) {
             val color = ChatColor(
                 name = colorConfig.name,
                 colorString = colorConfig.color,
                 material = colorConfig.material
             )
             addItem(ColorItem(key, color, player))
+            }
         }
 
         addSpecialCodeItems()

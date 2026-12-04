@@ -126,7 +126,7 @@ object InventoryManager {
                     }
 
                     user.pendingInventories.add(inventory.id)
-                    UserManager.save(user)
+                    UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
                 }
             }
         } else {
@@ -172,7 +172,7 @@ object InventoryManager {
 
 
     fun cleanupExpiredOrAll(force: Boolean) {
-        Logger.infoDB("Clearing inventories....")
+        if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Clearing inventories....")
         val config = SporeCore.instance.coreConfig.inventories
         val maxAge = TimeUtil.parse(config.deletion).millis
         val now = System.currentTimeMillis()
@@ -183,11 +183,11 @@ object InventoryManager {
                 else cachedInventories.values
 
             if (toRemove.isEmpty()) {
-                Logger.infoDB("There are no inventories to clear")
+                if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("There are no inventories to clear")
                 return@runAsync
             }
 
-            Logger.infoDB("Removing ${toRemove.size} inventories")
+            if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Removing ${toRemove.size} inventories")
 
             toRemove.forEach {
                 cachedInventories.remove(it.id)
@@ -195,7 +195,7 @@ object InventoryManager {
             }
             val end = System.currentTimeMillis()
             val total = end - now
-            Logger.infoDB("Removed ${toRemove.size} inventories. §7(${total}ms)")
+            if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Removed ${toRemove.size} inventories. §7(${total}ms)")
         }
 
 

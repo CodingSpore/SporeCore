@@ -52,7 +52,7 @@ object VanishService {
 
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -97,7 +97,7 @@ object VanishService {
 
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",

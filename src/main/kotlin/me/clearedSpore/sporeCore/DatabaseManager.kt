@@ -97,7 +97,7 @@ object DatabaseManager {
 
     fun saveServerData() {
         serverData.save(serverCollection)
-        Logger.infoDB("Saved global server data")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Saved global server data")
     }
 
     fun saveUserData() {
@@ -107,7 +107,7 @@ object DatabaseManager {
 
     fun close() {
         InventoryManager.saveAllInventories()
-        saveServerData()
+        saveServerData() ; Logger.infoDB("Saved global server data")
         saveUserData()
         db.close()
     }

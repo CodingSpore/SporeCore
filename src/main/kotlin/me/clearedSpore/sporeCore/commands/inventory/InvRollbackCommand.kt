@@ -3,6 +3,7 @@ package me.clearedSpore.sporeCore.commands.inventory
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userFail
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.inventory.InventoryManager
@@ -28,7 +29,7 @@ class InvRollbackCommand : SporeCommand() {
             }
 
             user.pendingInventories.removeIf { InventoryManager.getInventory(it) == null }
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
             if (user.pendingInventories.isEmpty()) {
                 player.sendErrorMessage("You don't have any inventories you can claim!")

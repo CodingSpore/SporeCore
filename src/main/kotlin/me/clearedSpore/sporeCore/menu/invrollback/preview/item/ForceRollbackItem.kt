@@ -72,7 +72,7 @@ class ForceRollbackItem(
                         webhook.setUsername(clicker.name)
                         webhook.addEmbed(embed)
 
-                        val messageId = webhook.send()
+                        val messageId = webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                         if (messageId != null) {
                             data.messageID = messageId
                             InventoryManager.putCached(data)

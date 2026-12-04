@@ -45,6 +45,11 @@ class TeleportCommand : SporeCommand() {
         val sender = sender as Player
         val shouldLog = SporeCore.instance.coreConfig.logs.teleports
 
+        if (!player.isOnline) {
+            sender.chat("/tpoffline ${player.name}")
+            return
+        }
+
         if (target?.isOnline == true) {
             if (!sender.hasPermission(Perm.TELEPORT_OTHERS)) {
                 sender.sendErrorMessage("You don't have permission to teleport other players")

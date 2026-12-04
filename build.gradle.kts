@@ -41,8 +41,8 @@ dependencies {
         exclude(group = "org.yaml", module = "snakeyaml")
     }
     implementation("com.github.Exlll.ConfigLib:configlib-yaml:v4.6.1")
-    implementation("eu.sporedev:sporeapi-acf:11.0.9")
-    implementation("eu.sporedev:sporeapi-paper:11.0.9")
+    implementation("eu.sporedev:sporeapi-acf:11.1.5")
+    implementation("eu.sporedev:sporeapi-paper:11.1.5")
     implementation("xyz.xenondevs.invui:invui-kotlin:2.5.1")
     compileOnly("org.dizitart:nitrite:4.3.2")
     compileOnly(platform("org.dizitart:nitrite-bom:4.3.2"))

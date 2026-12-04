@@ -54,7 +54,7 @@ object LogsService {
     }
 
     fun cleanupLogs(force: Boolean = false) {
-        Logger.infoDB("Clearing logs...")
+        if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Clearing logs...")
         val config = SporeCore.instance.coreConfig.logs
         val maxAge = TimeUtil.parse(config.cleanupTime).millis
         val now = System.currentTimeMillis()
@@ -64,18 +64,18 @@ object LogsService {
         else logsCollection.find().map { Log.fromDocument(it) }
 
             if (toRemove.isEmpty()) {
-                Logger.infoDB("There are no logs to clear")
+                if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("There are no logs to clear")
                 return@runAsync
             }
 
-            Logger.infoDB("Removing ${toRemove.size} logs")
+            if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Removing ${toRemove.size} logs")
 
             toRemove.forEach {
                 logsCollection.remove(where("id").eq(it.id))
             }
             val end = System.currentTimeMillis()
             val total = end - now
-            Logger.infoDB("Removed ${toRemove.size} logs. §7(${total}ms)") }
+            if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Removed ${toRemove.size} logs. §7(${total}ms)") }
 
 
     }

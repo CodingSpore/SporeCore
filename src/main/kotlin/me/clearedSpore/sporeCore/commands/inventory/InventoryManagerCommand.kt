@@ -6,6 +6,7 @@ import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userFail
 import me.clearedSpore.sporeCore.inventory.InventoryManager
 import me.clearedSpore.sporeCore.user.UserManager
@@ -37,7 +38,7 @@ class InventoryManagerCommand : SporeCommand() {
 
         if (inventory != null) {
             user.pendingInventories.remove(inventory)
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             sender.sendMessage("Inventory $id removed!".blue())
         } else {
             sender.sendMessage("No pending inventory with ID $id found.".red())

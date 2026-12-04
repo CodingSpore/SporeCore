@@ -12,6 +12,7 @@ import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.punishment.PunishmentService
 import me.clearedSpore.sporeCore.user.UserManager
@@ -37,12 +38,12 @@ class UserManageCommand : SporeCommand() {
         if (user.isIPBanExempt) {
             user.isIPBanExempt = false
             sender.sendMessage("You have un-exempted ${target.name} from IP Bans!".blue())
-            user.save()
+            user.save(silent = SporeCore.instance.coreConfig.general.debug)
             Logger.log(suffix, sender, Perm.LOG, "un-exempted ${target.name} from IP Bans", false)
         } else {
             user.isIPBanExempt = true
             sender.sendMessage("You have exempted ${target.name} from IP Bans!".blue())
-            user.save()
+            user.save(silent = SporeCore.instance.coreConfig.general.debug)
             Logger.log(suffix, sender, Perm.LOG, "exempted ${target.name} from IP Bans", false)
         }
     }

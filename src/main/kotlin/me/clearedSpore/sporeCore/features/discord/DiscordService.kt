@@ -39,6 +39,7 @@ object DiscordService : ListenerAdapter() {
     private val commands = ConcurrentHashMap<String, DiscordCommand>()
     var initialized = false
     private var token: String = ""
+    private var jda: JDA? = null
 
     private val codes = ConcurrentHashMap<String, UUID>()
     private val expiry = ConcurrentHashMap<String, Long>()
@@ -57,7 +58,7 @@ object DiscordService : ListenerAdapter() {
 
         registerCommands()
 
-        val jda = JDABuilder.create(
+        jda = JDABuilder.create(
             token,
             GatewayIntent.GUILD_PRESENCES,
             GatewayIntent.GUILD_MEMBERS,
@@ -68,7 +69,7 @@ object DiscordService : ListenerAdapter() {
             .setStatus(getStatusType(config.status))
             .build()
 
-        jda.updateCommands().addCommands(
+        jda!!.updateCommands().addCommands(
             commands.values.map { cmd ->
                 val slash = Commands.slash(cmd.name, cmd.description)
                 cmd.options.forEach { opt ->
@@ -90,10 +91,10 @@ object DiscordService : ListenerAdapter() {
 
     fun validateConfig(token: String): Boolean {
         return token.isNotBlank() && try {
-            val jda = JDABuilder.createLight(token).build()
-            jda.awaitReady()
+            jda = JDABuilder.createLight(token).build()
+            jda!!.awaitReady()
 
-            jda.shutdownNow()
+            jda!!.shutdownNow()
             true
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -107,10 +108,11 @@ object DiscordService : ListenerAdapter() {
 
         Logger.info("[Discord] Attempting to reload...")
 
-        var jda = JDABuilder.createLight(config.botToken).build()
+//        jda = JDABuilder.createLight(config.botToken).build()
+        jda!!.presence.setPresence(null, null)
 
         try {
-            jda.presence.setPresence(getStatusType(config.status), getActivity(config.activity))
+            jda!!.presence.setPresence(getStatusType(config.status), getActivity(config.activity))
             Logger.info("[Discord] Successfully reloaded")
         } catch (ex: Exception) {
             Logger.error("[Discord] Could not reload")
@@ -129,6 +131,7 @@ object DiscordService : ListenerAdapter() {
     fun getStatusType(status: String): OnlineStatus {
         return when (status) {
             "ONLINE" -> OnlineStatus.ONLINE
+            "IDLE" -> OnlineStatus.IDLE
             "OFFLINE" -> OnlineStatus.OFFLINE
             "INVISIBLE" -> OnlineStatus.INVISIBLE
             "DO_NOT_DISTURB" -> OnlineStatus.DO_NOT_DISTURB
@@ -161,7 +164,7 @@ object DiscordService : ListenerAdapter() {
     private fun requireLink(event: MessageReceivedEvent): DiscordLinks.Link? {
         DiscordLinks.get(event.author.id)?.let { return it }
         event.message.delete().queue(null) { }
-        event.channel.sendMessage("<@${event.author.id}> link your account with /link in-game first.")
+        event.message.reply("<@${event.author.id}> link your account with /link in-game first.")
             .queue({ it.delete().queueAfter(10, TimeUnit.SECONDS, null) { } }, { })
         return null
     }
@@ -169,6 +172,14 @@ object DiscordService : ListenerAdapter() {
     override fun onMessageReceived(event: MessageReceivedEvent) {
         val config = SporeCore.instance.coreConfig.discord
         if (event.author.isBot || !event.isFromGuild) return
+
+        if (event.message.toString().startsWith("/link", true)) {
+            event.message.reply(
+                "Oops! It seems you have to tried to link without properly calling the appropriate command. Make sure when you type `/link`, it immediately gives you the a input box for your code ")
+                .queue({ it.delete().queueAfter(10, TimeUnit.SECONDS, null) { } }, { })
+            return
+        }
+
         if (config.chatID.isNotEmpty() && event.channel.id != config.chatID) {
             if (
                 SporeCore.instance.coreConfig.features.channels &&

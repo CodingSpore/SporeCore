@@ -218,7 +218,7 @@ class ChatListener : Listener {
             format
         } else {
             "$prefix${player.name}$suffix&f: $message"
-        } ; Logger.info("Formatted message is $formattedMessage")
+        }
 
         mentionedPlayers.forEach { target ->
             val targetUser = UserManager.get(target) ?: return@forEach
@@ -289,7 +289,7 @@ class ChatListener : Listener {
                 .setProfileURL(DiscordService.getAvatarURL(player.uniqueId))
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",

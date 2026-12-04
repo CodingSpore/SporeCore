@@ -12,10 +12,9 @@ import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Flag
 import org.incendo.cloud.annotations.Permission
 
-@CommandAlias("tpcoords|tpc|tppos")
-@CommandPermission(Perm.TELEPORT_CORDS)
 @RegisterCommand
 class TpCoordsCommand : SporeCommand() {
 

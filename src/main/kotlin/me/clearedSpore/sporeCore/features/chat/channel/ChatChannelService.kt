@@ -27,14 +27,14 @@ object ChatChannelService {
     val config = SporeCore.instance.coreConfig
 
     fun setChannel(user: User, channel: Channel) {
-        Logger.info("Setting user ${user.playerName} channel to ${channel.id}")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Setting user ${user.playerName} channel to ${channel.id}")
         user.channel = channel.id
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
     fun resetChannel(user: User) {
         user.channel = ""
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
 
@@ -79,7 +79,7 @@ object ChatChannelService {
             .setUsername("${player.name} (${config.general.serverName})")
         Tasks.runAsync {
             try {
-                webhook.send()
+                webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
             } catch (ex: Exception) {
                 throw LoggedException(
                     userMessage = "Failed to send message to Discord.",

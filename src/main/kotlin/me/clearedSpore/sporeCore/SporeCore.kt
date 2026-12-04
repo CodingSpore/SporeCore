@@ -137,7 +137,7 @@ class SporeCore : SporePlugin() {
         totalCommands = 0
         instance = this
 
-        version = Version.DEV
+        version = Version.PUBLIC
 
         coreConfig = loadConfig()
         Logger.initialize(
@@ -249,7 +249,7 @@ class SporeCore : SporePlugin() {
                     webhook.setMessage("✅ The server has started!")
                     webhook.setUsername("Console")
                     webhook.setProfileURL(consoleHeadURL)
-                    webhook.send()
+                    webhook.send(debug = instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     Logger.error("Failed to send server status webhook: ${ex.message}")
                 }
@@ -272,7 +272,7 @@ class SporeCore : SporePlugin() {
                 webhook.setMessage("🛑 The server has stopped!")
                 webhook.setUsername("Console")
                 webhook.setProfileURL(consoleHeadURL)
-                webhook.send()
+                webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
             } catch (ex: Exception) {
                 Logger.error("Failed to send server status webhook: ${ex.message}")
             }
@@ -334,6 +334,7 @@ class SporeCore : SporePlugin() {
         } catch (e: Exception) {
             Logger.error("Failed to startup discord bot!")
             e.printStackTrace()
+            return
         }
 
         registerCommand(LinkCommand())
@@ -481,6 +482,7 @@ class SporeCore : SporePlugin() {
             registerCommand(AnvilCommand())
             registerCommand(CartographyTableCommand())
             registerCommand(EnchantmentTableCommand())
+            registerCommand(EnderChestCommand())
             registerCommand(GrindstoneCommand())
             registerCommand(LoomCommand())
             registerCommand(SmithingTableCommand())

@@ -152,7 +152,7 @@ class UserListener : Listener {
 
         user.lastJoin = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
         UserManager.startAutoSave(user)
 
         Logger.infoDB("Loaded user data for ${player.name} (${player.uniqueId})")
@@ -304,7 +304,7 @@ class UserListener : Listener {
         }
 
         user.pruneHistory()
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
 
         val logConfig = config.logs
@@ -337,7 +337,7 @@ class UserListener : Listener {
                 oldMessages.forEach { message ->
                     user.messages.remove(message)
                 }
-                user.save()
+                user.save(silent = SporeCore.instance.coreConfig.general.debug)
             }
         }
 
@@ -353,7 +353,7 @@ class UserListener : Listener {
                 .addEmbed(embed)
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -379,7 +379,7 @@ class UserListener : Listener {
                 .addEmbed(embed)
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -443,7 +443,7 @@ class UserListener : Listener {
         val twoWeeksAgo = System.currentTimeMillis() - (14L * 24 * 60 * 60 * 1000)
         user.playtimeHistory.removeIf { it.first < twoWeeksAgo }
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
         UserManager.stopAutoSave(player.uniqueId)
         UserManager.remove(player.uniqueId)
@@ -473,7 +473,7 @@ class UserListener : Listener {
 
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -499,7 +499,7 @@ class UserListener : Listener {
                 .addEmbed(embed)
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",

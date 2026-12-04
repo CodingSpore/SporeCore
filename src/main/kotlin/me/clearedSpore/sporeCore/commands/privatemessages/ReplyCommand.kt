@@ -74,7 +74,7 @@ class ReplyCommand : SporeCommand() {
         PMService.setLastSender(player, target)
 
         Cooldown.addCooldown("msg_cooldown", player.uniqueId)
-        player.sendMessage("&#1D91FFYou » $suffix${target.name}&r&#1D91FF:".blue() + " ".white() + message.noTranslate())
+        player.sendMessage("&#1D91FFYou » $targetSuffix${target.name}&r&#1D91FF:".blue() + " ".white() + message.noTranslate())
         player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BELL, 1.0f, 1.0f)
 
         target.sendMessage("$suffix${player.name}&r&#1D91FF » You:".blue() + " ".white() + message.noTranslate())

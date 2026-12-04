@@ -7,6 +7,7 @@ import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
 import me.clearedSpore.sporeCore.DatabaseManager
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.kit.`object`.Kit
 import me.clearedSpore.sporeCore.user.UserManager
 import org.bukkit.Material
@@ -26,11 +27,11 @@ class KitService {
 
     fun reloadKits() {
         kits.clear()
-        Logger.info("Loading kits from database...")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Loading kits from database...")
 
         val allKits = db.kits
         if (allKits.isEmpty()) {
-            Logger.info("No kits found in the database.")
+            if (SporeCore.instance.coreConfig.general.debug) Logger.warn("No kits found in the database.")
             return
         }
 
@@ -56,7 +57,7 @@ class KitService {
         Logger.info("Loaded $loaded kits (${failed} failed).")
         kits.values.forEach { kit ->
             val perm = kit.permission ?: "None"
-            Logger.info(" - ${kit.name} (Permission: $perm, Items: ${kit.inventory.size})")
+            if (SporeCore.instance.coreConfig.general.debug) Logger.info(" - ${kit.name} (Permission: $perm, Items: ${kit.inventory.size})")
         }
     }
 
@@ -118,24 +119,32 @@ class KitService {
         player.sendSuccessMessage("Updated items for kit ${kit.name.white()}.")
     }
 
-    fun setCooldown(kitName: String, input: String) {
+    fun setCooldown(kitName: String, input: String?) {
         val key = kitName.lowercase()
         val kit = kits[key] ?: return Logger.warn("Kit '$kitName' not found.")
+        val updated: Kit
 
-        val duration = TimeUtil.parse(input).millis
-        if (duration <= 0) {
-            Logger.warn("Invalid cooldown format: $input")
-            return
+        if (input.isNullOrEmpty() || TimeUtil.parse(input).millis <= 0) {
+            updated = kit.copy(cooldown = null)
+            kits[key] = updated
+
+            val index = db.kits.indexOfFirst { it.name.equals(kitName, ignoreCase = true) }
+            if (index != -1) db.kits[index] = updated
+
+            DatabaseManager.saveServerData()
+            if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Cleared cooldown for kit '$kitName'")
+        } else {
+            val duration = TimeUtil.parse(input).millis
+
+            updated = kit.copy(cooldown = duration)
+            kits[key] = updated
+
+            val index = db.kits.indexOfFirst { it.name.equals(kitName, ignoreCase = true) }
+            if (index != -1) db.kits[index] = updated
+
+            DatabaseManager.saveServerData()
+            if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Set cooldown for kit '$kitName' to $input")
         }
-
-        val updated = kit.copy(cooldown = duration)
-        kits[key] = updated
-
-        val index = db.kits.indexOfFirst { it.name.equals(kitName, ignoreCase = true) }
-        if (index != -1) db.kits[index] = updated
-
-        DatabaseManager.saveServerData()
-        Logger.infoDB("Set cooldown for kit '$kitName' to $input")
     }
 
     fun giveKit(player: Player, name: String) {
@@ -228,7 +237,7 @@ class KitService {
         )
 
         if (kit.cooldown != null && user != null) {
-            user.setKitCooldown(kit.id, kit.cooldown)
+            user.setKitCooldown(kit.id, kit.cooldown!!)
         }
     }
 
@@ -239,7 +248,7 @@ class KitService {
         if (removed != null) {
             db.kits.removeIf { it.name.equals(name, ignoreCase = true) }
             DatabaseManager.saveServerData()
-            Logger.info("Kit '$name' removed successfully.")
+            if (SporeCore.instance.coreConfig.general.debug) Logger.info("Kit '$name' removed successfully.")
         } else {
             Logger.warn("Attempted to remove kit '$name', but it was not found.")
         }
@@ -256,7 +265,7 @@ class KitService {
         if (index != -1) db.kits[index] = updated
 
         DatabaseManager.saveServerData()
-        Logger.infoDB("Permission for kit '$kitName' set to '$permission'")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Permission for kit '$kitName' set to '$permission'")
     }
 
     fun deletePermission(kitName: String) {
@@ -270,6 +279,6 @@ class KitService {
         if (index != -1) db.kits[index] = updated
 
         DatabaseManager.saveServerData()
-        Logger.infoDB("Permission cleared for kit '$kitName'")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Permission cleared for kit '$kitName'")
     }
 }

@@ -10,6 +10,7 @@ import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.chat.color.ChatColorService
 import me.clearedSpore.sporeCore.menu.chatcolor.ChatColorMenu
+import me.clearedSpore.sporeCore.menu.chatcolor.ChatGradientsMenu
 import me.clearedSpore.sporeCore.user.UserManager
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Bukkit
@@ -26,6 +27,12 @@ class ChatColorCommand : SporeCommand() {
     @Permission(Perm.CHATCOLOR)
     fun onChatColor(player: Player) {
         ChatColorMenu(player).open(player)
+    }
+
+    @Command("gradients")
+    @Permission(Perm.CHATCOLOR)
+    fun onGradients(player: Player) {
+        ChatGradientsMenu(player).open(player)
     }
 
 

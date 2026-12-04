@@ -83,22 +83,32 @@ data class DiscordConfig(
     @Comment(
         "The token from your discord application",
         "You MUST provide this otherwise the bot features",
-        "wont work."
+        "wont work.",
+        "! This token is taken on startup and cannot be reloaded !"
     )
     var botToken: String = "",
 
     @Comment(
-        "Rollback webhook URL",
-        "For the ping you can set it to nothing or a role ID within <&>.",
-        "Example: <@&1361382396603138098>",
-        "In my private server that would be @Everyone"
+        "Webhooks for various other discord related features.",
+        "Both will need a URL created in the channel of your choice,",
+        "and the optional choice to ping a certain role along with,",
+        "the webhook embed itself.",
+        "Below is an example of how to use pings:",
+        "You ping a role via <@&1361382396603138098> or a specific user <@814467642974142514>",
+        "",
+        "Staff Punishment Rollbacks settings are below",
+        "These webhooks send when a higher up rolls back punishments from another staff"
     )
     var staffRollback: String = "",
     var staffRollbackPing: String = "@everyone",
-
-
     @Comment(
-        "Punishment webhook URL",
+        "Inventory Rollback settings",
+        "These are webhooks that send when a player's inventory has been restored by a staff"
+    )
+    var rollback: String = "",
+    var rollbackPing: String = "",
+    @Comment(
+        "Punishment Webhook settings",
         "These are webhook messages that will be sent",
         "when a staff member punishes someone.",
         "You can enable the staff ping. This would",
@@ -107,15 +117,12 @@ data class DiscordConfig(
     )
     var punishment: String = "",
     var pingStaff: Boolean = true,
-
     @Comment(
-        "When a staff member rolls back someones inv",
-        "it will send a message to the webhook.",
-        "If you don't want a discord log for this",
-        "then keep the webhook clear,"
+        "Player Reports settings",
+        "These are webhook messages that will be sent when a player reports another. "
     )
-    var rollback: String = "",
-    var rollbackPing: String = "",
+    var reports: String = "",
+    var reportsPing: String = "",
 
     @Comment(
         "When a player sends a message in chat you can",
@@ -126,7 +133,8 @@ data class DiscordConfig(
     @Comment(
         "When a user sends a message in chat via Discord",
         "you can make it send in-game.",
-        "If you don't want this feature leave it empty"
+        "If you don't want this feature leave it empty",
+        "THIS REQUIRES THE BOT FEATURE TO BE ENABLED!!"
     )
     var chatID: String = "",
 
@@ -139,7 +147,6 @@ data class DiscordConfig(
         "You can set the activity to 'NONE' if you wish ",
         "to display nothing on the bots activity status",
         "Statuses: ONLINE, IDLE, DO_NOT_DISTURB",
-        "THESE CHANGES WILL REQUIRE A RESTART",
     )
     var activity: String = "NONE",
     var status: String = "ONLINE",
@@ -583,7 +590,8 @@ data class ChatColorConfig(
 data class ColorConfig(
     var name: String = "Default",
     var color: String = "&7",
-    var material: String = "LIGHT_GRAY_WOOL"
+    var material: String = "LIGHT_GRAY_WOOL",
+    var isGradient: Boolean = false
 )
 
 @Configuration
@@ -666,6 +674,13 @@ data class GeneralConfig(
         "Sets the name of the server.",
     )
     var serverName: String = "undefined",
+
+    @Comment(
+        "Enables debugging for most features",
+        "to ensure they are working correctly.",
+        "Keep this disabled to reduce amount of console lines"
+    )
+    var debug: Boolean = false,
 
     @Comment(
         "Commands that can be run when a player",

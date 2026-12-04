@@ -54,6 +54,7 @@ object Perm {
     const val ANVIL = MAIN + "utility.anvil"
     const val CARTOGRAPHY = MAIN + "utility.cartography"
     const val ENCHANTMENT = MAIN + "utility.enchantmenttable"
+    const val ENDERCHEST = MAIN + "utility.enderchest"
     const val GRINDSTONE = MAIN + "utility.grindstone"
     const val LOOM = MAIN + "utility.loom"
     const val SMITHING = MAIN + "utility.smithingtable"

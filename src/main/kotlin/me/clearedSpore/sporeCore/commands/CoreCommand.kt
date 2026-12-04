@@ -106,7 +106,7 @@ class CoreCommand : SporeCommand() {
                     ModeService.initialize()
                 }
 
-                if (config.discord.enabled) {
+                if (config.discord.enabled && DiscordService.initialized) {
                     DiscordService.reload()
                 }
 
@@ -395,7 +395,7 @@ class CoreCommand : SporeCommand() {
                 }
 
                 if (removed) rollbackCount++
-                UserManager.save(targetUser)
+                UserManager.save(targetUser, SporeCore.instance.coreConfig.general.debug)
             }
 
             val end = System.currentTimeMillis()
@@ -417,7 +417,7 @@ class CoreCommand : SporeCommand() {
                 .setProfileURL("https://cdn.modrinth.com/data/8X4HqUuD/980c64224cb4fb48829d90a0d51c36b565ad8a05_96.webp")
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -499,6 +499,7 @@ class CoreCommand : SporeCommand() {
         }
     }
 
+    @Command("core wiki [feature]")
     @Command("sporecore wiki [feature]")
     @Permission("sporecore.wiki")
     fun onWiki(sender: CommandSender, @Argument("feature", suggestions = "features") feature: String?) {
@@ -547,6 +548,7 @@ class CoreCommand : SporeCommand() {
     }
 
     @Command("sporecore generateusers <amount>")
+    @Command("core generateusers <amount>")
     @Permission("*")
     fun onGenerate(sender: CommandSender, @Argument("amount") amountArg: Int?) {
 
@@ -621,7 +623,7 @@ class CoreCommand : SporeCommand() {
                     user.credits = (purchased - spentSoFar).coerceAtLeast(0.0)
                     user.balance = Random.nextInt(0, 2000).toDouble()
 
-                    UserManager.save(user)
+                    UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
                     created++
                 }
 
@@ -639,6 +641,7 @@ class CoreCommand : SporeCommand() {
 
 
     @Command("sporecore user <player> set <field> <value>")
+    @Command("core user <player> set <field> <value>")
     @Permission(Perm.ADMIN)
     fun onUserSet(
         sender: CommandSender,
@@ -675,7 +678,7 @@ class CoreCommand : SporeCommand() {
                 else -> value
             }
             field.set(user, castValue)
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             sender.sendMessage("Set '$fieldName' for ${target.name} to $value.".blue())
         } catch (ex: Exception) {
             sender.sendMessage("Failed to set value: ${ex.message}".red())
@@ -802,7 +805,7 @@ class CoreCommand : SporeCommand() {
                     webhook.setUsername("Console")
                     webhook.addEmbed(embed)
 
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (e: Exception) {
                     Logger.error("Failed to send discord message!")
                     e.printStackTrace()
@@ -839,7 +842,7 @@ class CoreCommand : SporeCommand() {
                     try {
                         user.pendingInventories.remove(inventory.id)
                         sender.sendMessage("Successfully removed the inventory.".blue())
-                        UserManager.save(user)
+                        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
                     } catch (e: Exception) {
                         sender.sendMessage("Failed to delete inventory!".red())
                     }

@@ -122,7 +122,7 @@ object PunishmentService {
                 webhook.addEmbed(embed)
                 webhook.setUsername(staffName)
                 webhook.setProfileURL(issuerSkinURL)
-                webhook.send()
+                webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
             } catch (ex: Exception) {
                 Logger.error("Failed to send punishment webhook: ${ex.message}")
             }
@@ -269,12 +269,12 @@ object PunishmentService {
         if (type == PunishmentType.BAN || type == PunishmentType.TEMPBAN || type == PunishmentType.KICK) {
             targetUser.save(UserManager.userCollection, silent = false)
         } else {
-            UserManager.save(targetUser)
+            UserManager.save(targetUser, SporeCore.instance.coreConfig.general.debug)
         }
 
 
         if (targetUser != punisher) {
-            UserManager.save(punisher)
+            UserManager.save(punisher, SporeCore.instance.coreConfig.general.debug)
         }
 
         logToDiscord(punishment)
@@ -306,7 +306,7 @@ object PunishmentService {
         punishment.removalReason = reason
         punishment.removalDate = Date()
 
-        UserManager.save(target)
+        UserManager.save(target, SporeCore.instance.coreConfig.general.debug)
         return true
     }
 
@@ -399,11 +399,19 @@ object PunishmentService {
         reason: String
     ): String {
         val timeLeft = punishment.getDurationFormatted()
+        var rankSuffix = "&4"
+
+        if (punishment.getPunisherPlayer() != null) {
+            rankSuffix = chatService?.getPlayerSuffix(punishment.getPunisherPlayer())?.legacyToMiniMessage() ?: ""
+        }
+
         return template
+            .replace("%rankSuffix%", rankSuffix)
             .replace("%target%", user.playerName)
             .replace("%user%", senderUser.playerName)
             .replace("%reason%", reason)
             .replace("%time%", timeLeft)
+            .translate()
     }
 
     fun buildAltEvasionScreen(user: User, altPunishment: Punishment): List<String> {

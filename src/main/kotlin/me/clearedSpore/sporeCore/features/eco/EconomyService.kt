@@ -92,7 +92,7 @@ object EconomyService {
         user.balance += amount
         user.logEconomy(EcoAction.ADDED, amount, reason)
         if (shouldSave) {
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
         }
 
         val config = SporeCore.instance.coreConfig.economy
@@ -133,7 +133,7 @@ object EconomyService {
     fun remove(user: User, amount: Double, reason: String = "") {
         user.balance -= amount
         user.logEconomy(EcoAction.REMOVED, amount, reason)
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
 
         val config = SporeCore.instance.coreConfig.economy
@@ -174,7 +174,7 @@ object EconomyService {
         user.balance = amount
         user.logEconomy(EcoAction.SET, amount, reason)
         if (shouldSave) {
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
         }
         logConsole(user.playerName, EcoAction.SET, amount, reason)
     }
@@ -222,7 +222,7 @@ object EconomyService {
     fun set(user: User, amount: Double, reason: String = "") {
         user.balance = amount
         user.logEconomy(EcoAction.SET, amount, reason)
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
     fun top(limit: Int = 10): CompletableFuture<List<Pair<OfflinePlayer, Double>>> {
