@@ -243,7 +243,7 @@ object DiscordService : ListenerAdapter() {
             Logger.error("[Discord] The 'discordFormat' variable was found empty, please check the 'config.yml' file!")
         }
 
-//        Bukkit.getLogger().warning("[Discord] DEBUG: \nAuthor: ${event.author.name}\nMessage: ${event.message.contentRaw}\nChannel: ${event.channel.id}")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.warn("[Discord] DEBUG: \nAuthor: ${event.author.name}\nMessage: ${event.message.contentRaw}\nChannel: ${event.channel.id}")
     }
 
     fun hasCode(player: UUID): Boolean {
