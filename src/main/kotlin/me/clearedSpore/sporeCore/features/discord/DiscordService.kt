@@ -172,6 +172,7 @@ object DiscordService : ListenerAdapter() {
     override fun onMessageReceived(event: MessageReceivedEvent) {
         val config = SporeCore.instance.coreConfig.discord
         if (event.author.isBot || !event.isFromGuild) return
+        if (SporeCore.instance.coreConfig.general.debug) Logger.warn("[Discord] DEBUG: \nAuthor: ${event.author.name}\nMessage: ${event.message.contentRaw}\nChannel: ${event.channel.id}")
 
         if (event.message.toString().startsWith("/link", true)) {
             event.message.reply(
@@ -183,11 +184,11 @@ object DiscordService : ListenerAdapter() {
         if (config.chatID.isNotEmpty() && event.channel.id != config.chatID) {
             if (
                 SporeCore.instance.coreConfig.features.channels &&
-                event.channel.id != ChatChannelService.getChannels().first().discordID
+                ChatChannelService.getChannelByID(event.channel.id) == null
             ) return
-            val channel = ChatChannelService.getChannels().first { it.discordID == event.channel.id }
+            val channel = ChatChannelService.getChannelByID(event.channel.id)
             val link = requireLink(event) ?: return
-            val channelMessage = channel.message
+            val channelMessage = channel!!.message
             val serverName = "&dDiscord".translate()
             if (event.author.isBot) return
 
@@ -204,7 +205,7 @@ object DiscordService : ListenerAdapter() {
             val formattedMessage = translatedTemplate.replace("%MESSAGE%", message)
 
             for (recipient in Bukkit.getOnlinePlayers()) {
-                if (recipient.hasPermission(channel.permission) && recipient.hasPermission(Perm.CHANNEL_ALLOW)) {
+                if (recipient.hasPermission(channel!!.permission) && recipient.hasPermission(Perm.CHANNEL_ALLOW)) {
                     val user = UserManager.get(recipient)
                     if (user != null && user.getSettingOrDefault(ChannelMessagesSetting())) {
                         recipient.sendMessage(formattedMessage)
@@ -243,7 +244,6 @@ object DiscordService : ListenerAdapter() {
             Logger.error("[Discord] The 'discordFormat' variable was found empty, please check the 'config.yml' file!")
         }
 
-        if (SporeCore.instance.coreConfig.general.debug) Logger.warn("[Discord] DEBUG: \nAuthor: ${event.author.name}\nMessage: ${event.message.contentRaw}\nChannel: ${event.channel.id}")
     }
 
     fun hasCode(player: UUID): Boolean {

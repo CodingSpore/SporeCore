@@ -98,6 +98,10 @@ object ChatChannelService {
         return getChannels().firstOrNull { it.symbol == symbol }
     }
 
+    fun getChannelByID(id: String): Channel? {
+        return getChannels().firstOrNull { it.discordID == id }
+    }
+
     fun getChannelByName(channelID: String?): Channel? {
         if (channelID.isNullOrBlank()) return null
         val config = SporeCore.instance.coreConfig.chat.channels.channels
