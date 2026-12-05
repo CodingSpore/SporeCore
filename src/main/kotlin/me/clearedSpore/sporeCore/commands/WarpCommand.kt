@@ -16,6 +16,7 @@ import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
 import me.clearedSpore.sporeCore.menu.warps.WarpsMenu
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.TeleportService.awaitTeleport
+import org.bukkit.Material
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Argument
@@ -124,6 +125,40 @@ class WarpCommand : SporeCommand() {
 
         warpService.setPermission(name, permission)
         player.sendSuccessMessage("Set permission for warp '$name' to '$permission'.")
+    }
+
+    @Command("warp setdisplayitem <warp> [displayitem]")
+    @Permission(Perm.KIT_ADMIN)
+    fun onSetDisplayItem(
+        player: Player,
+        @Argument("warp", suggestions = "warps") name: String,
+        @Argument("displayitem", suggestions = "materials") materialStr: String?
+    ) {
+        val warp = warpService.getAllWarps().find { it.name.equals(name, ignoreCase = true) }
+
+        if (warp == null) {
+            player.sendErrorMessage("No kit found with the name '$name'.")
+            return
+        }
+
+        val material: Material = if (!materialStr.isNullOrEmpty()) {
+            try {
+                Material.valueOf(materialStr.uppercase())
+            } catch (e: IllegalArgumentException) {
+                player.sendErrorMessage("Invalid material: '$materialStr'.")
+                return
+            }
+        } else {
+            val itemInHand = player.inventory.itemInMainHand
+            if (itemInHand == null || itemInHand.type.isAir) {
+                player.sendErrorMessage("You must either specify a material or hold an item in your hand.")
+                return
+            }
+            itemInHand.type
+        }
+
+        warpService.setDisplayItem(name, material)
+        player.sendSuccessMessage("Set display item for warp '$name' to ${material.name.lowercase()}.")
     }
 
     @Command("warp reload")

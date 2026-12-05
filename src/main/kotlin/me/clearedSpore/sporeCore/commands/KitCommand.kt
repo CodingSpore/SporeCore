@@ -147,9 +147,7 @@ class KitCommand : SporeCommand() {
     }
 
     @Command("kit setdisplayitem <kit> [displayitem]")
-    @CommandPermission(Perm.KIT_ADMIN)
-    @CommandCompletion("@kits @materials")
-    @Syntax("<kit> [item]")
+    @Permission(Perm.KIT_ADMIN)
     fun onSetDisplayItem(
         player: Player,
         @Argument("kit", suggestions = "kits") name: String,

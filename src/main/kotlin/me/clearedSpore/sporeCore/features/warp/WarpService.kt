@@ -7,6 +7,7 @@ import me.clearedSpore.sporeCore.DatabaseManager
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.warp.`object`.Warp
 import org.bukkit.Location
+import org.bukkit.Material
 
 @Getter
 @Setter
@@ -130,5 +131,19 @@ class WarpService {
         } else {
             Logger.warn("Tried to clear permission for warp '$warpName' but it was not found.")
         }
+    }
+
+    fun setDisplayItem(warpName: String, material: Material) {
+        val key = warpName.lowercase()
+        val warp = warps[key] ?: return Logger.warn("Warp '$warpName' not found.")
+
+        val updated = warp.copy(displayItem = material)
+        warps[key] = updated
+
+        val index = db.warps.indexOfFirst { it.name.equals(warpName, ignoreCase = true) }
+        if (index != -1) db.warps[index] = updated
+
+        DatabaseManager.saveServerData()
+        Logger.infoDB("Set display item for warp '$warpName' to $material")
     }
 }
