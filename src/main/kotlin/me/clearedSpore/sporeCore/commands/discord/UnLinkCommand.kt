@@ -8,17 +8,19 @@ import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Confirmation
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userFail
 import me.clearedSpore.sporeCore.features.discord.`object`.DiscordLinks
 import me.clearedSpore.sporeCore.user.UserManager
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.entity.Player
+import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
 
-@CommandAlias("unlink")
-@CommandPermission(Perm.LINK)
 class UnLinkCommand : SporeCommand() {
 
-    @Default()
+    @Command("unlink")
+    @Permission(Perm.LINK)
     fun onUnLink(player: Player) {
         val user = UserManager.get(player)
         if (user == null) {
@@ -38,7 +40,7 @@ class UnLinkCommand : SporeCommand() {
         if (Confirmation.isPlayerPending(player.uniqueId)) {
             DiscordLinks.unlink(discordId)
             user.discordID = null
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             player.sendSuccessMessage("Successfully unlinked your account!")
             Confirmation.removePlayer(player.uniqueId)
         } else {

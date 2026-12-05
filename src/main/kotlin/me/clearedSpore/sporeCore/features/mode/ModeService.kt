@@ -159,7 +159,7 @@ object ModeService {
             }
 
             if (mode.vanish && SporeCore.instance.coreConfig.joinLeaveMessages.vanish && !user.getSettingOrDefault(VanishOnMMLeaveSetting()) && playerIssued) {
-                VanishService.unVanish(player.uniqueId, false)
+                VanishService.unVanish(player.uniqueId, true)
                 Bukkit.broadcastMessage(
                     SporeCore.instance.coreConfig.joinLeaveMessages.join
                         .translate()
@@ -176,7 +176,7 @@ object ModeService {
 
                     Tasks.runAsync {
                         try {
-                            webhook.send()
+                            webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                         } catch (ex: Exception) {
                             throw LoggedException(
                                 userMessage = "Failed to send message to Discord.",
@@ -278,7 +278,7 @@ object ModeService {
 
                     Tasks.runAsync {
                         try {
-                            webhook.send()
+                            webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                         } catch (ex: Exception) {
                             throw LoggedException(
                                 userMessage = "Failed to send message to Discord.",

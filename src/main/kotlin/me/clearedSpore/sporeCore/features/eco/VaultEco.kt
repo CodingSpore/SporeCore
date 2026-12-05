@@ -164,7 +164,7 @@ class VaultEco : Economy {
         user.balance -= amount
         Tasks.runAsync {
             user.logEconomy(EcoAction.REMOVED, amount, "Vault withdrawal by a different plugin")
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             EconomyService.logConsole(
                 user.playerName,
                 EcoAction.REMOVED,
@@ -232,7 +232,7 @@ class VaultEco : Economy {
         user.balance += amount
         Tasks.runAsync {
             user.logEconomy(EcoAction.ADDED, amount, "Vault deposit by a different plugin")
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             EconomyService.logConsole(
                 user.playerName,
                 EcoAction.ADDED,

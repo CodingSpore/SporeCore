@@ -3,6 +3,7 @@ package me.clearedSpore.sporeCore.commands
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
@@ -18,18 +19,20 @@ import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Material
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.incendo.cloud.annotations.Argument
+import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
 
-@CommandAlias("kit|kits")
 @CommandPermission(Perm.KITS)
 class KitCommand : SporeCommand() {
 
     @Dependency
     lateinit var kitService: KitService
 
-    @Default
-    @CommandCompletion("@kits")
-    @Syntax("<kit>")
-    fun kit(player: Player, @Optional name: String?) {
+    @Command("kit [kit]")
+    @Command("kits [kit]")
+    @Permission(Perm.KITS)
+    fun kit(player: Player, @Argument("kit", suggestions = "kits") name: String?) {
         val kits = kitService.getAllKits()
 
         if (name.isNullOrEmpty()) {
@@ -52,14 +55,12 @@ class KitCommand : SporeCommand() {
         kitService.giveKit(player, name)
     }
 
-    @Subcommand("givekit")
-    @CommandCompletion("@kits @targets")
-    @Syntax("<kit> [targets]")
-    @CommandPermission(Perm.KIT_ADMIN)
+    @Command("kit givekit <kit> <player>")
+    @Permission(Perm.KIT_ADMIN)
     fun onGiveKit(
         player: Player,
-        kitName: String,
-        @Optional targets: TargetPlayers?
+        @Argument("kit", suggestions = "kits") kitName: String,
+        @Argument("player", suggestions = "players") target: Player
     ) {
         val kit = kitService.getAllKits()
             .find { it.name.equals(kitName, ignoreCase = true) }
@@ -74,31 +75,22 @@ class KitCommand : SporeCommand() {
             return
         }
 
-        val resolvedTargets = targets ?: listOf(player)
-
-        if (resolvedTargets.isEmpty()) {
-            player.sendErrorMessage("No valid players selected.")
+        if (!target.isOnline) {
+            player.sendErrorMessage("That player is not online!")
             return
         }
 
-        resolvedTargets.forEach { target ->
-            kitService.giveKit(target, kit.name)
-
-            if (target != player) {
-                player.sendSuccessMessage("You gave kit ${kit.name} to ${target.name}!")
-            }
-
-            target.sendSuccessMessage("You received kit ${kit.name}!")
-        }
+        kitService.giveKit(target, kitName)
+        player.sendSuccessMessage("You gave kit ${kit.name} to ${target}!")
+        target.sendSuccessMessage("You received kit ${kit.name}!")
     }
 
 
-    @Subcommand("create")
-    @CommandCompletion("@kits")
-    @CommandPermission(Perm.KIT_ADMIN)
-    @Syntax("<name>")
-    fun createKit(player: Player, name: String) {
-        var suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+    @Command("kit create <name> [permission]")
+    @Command("kits create <name> [permission]")
+    @Permission(Perm.KIT_ADMIN)
+    fun createKit(player: Player, @Argument("name") name: String, @Argument("permission") permission: String?) {
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val kits = kitService.getAllKits()
         val kit = kits.find { it.name.equals(name, ignoreCase = true) }
 
@@ -107,17 +99,15 @@ class KitCommand : SporeCommand() {
             return
         }
 
-        kitService.createKit(name, player, null)
+        kitService.createKit(name, player, permission)
         player.sendSuccessMessage("You have successfully created a new kit called '$name'")
         Logger.log(suffix, player, Perm.LOG, "created a new kit called '$name'", false)
     }
 
-    @Subcommand("delete")
-    @CommandCompletion("@kits")
-    @Syntax("<name>")
-    @CommandPermission(Perm.KIT_ADMIN)
-    fun deleteKit(player: Player, name: String) {
-        var suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+    @Command("kits delete <kit>")
+    @Permission(Perm.KIT_ADMIN)
+    fun deleteKit(player: Player, @Argument("kit", suggestions = "kits") name: String) {
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val kit = kitService.getAllKits().find { it.name.equals(name, ignoreCase = true) }
 
         if (kit != null) {
@@ -132,11 +122,14 @@ class KitCommand : SporeCommand() {
         Logger.log(suffix, player, Perm.LOG, "deleted a kit called '$name'", false)
     }
 
-    @Subcommand("permission")
-    @CommandPermission(Perm.KIT_ADMIN)
-    @CommandCompletion("set|get|clear @kits")
-    @Syntax("<set|get|clear> <kit> [permission]")
-    fun permission(player: Player, action: String, name: String, @Optional permission: String?) {
+    @Command("kit setpermission <kit> [permission]")
+    @Command("kits setpermission <kit> [permission]")
+    @Permission(Perm.KIT_ADMIN)
+    fun permission(
+        player: Player,
+        @Argument("kit", suggestions = "kits") name: String,
+        @Argument("permission") permission: String?
+    ) {
         val kit = kitService.getAllKits().find { it.name.equals(name, ignoreCase = true) }
 
         if (kit == null) {
@@ -144,40 +137,22 @@ class KitCommand : SporeCommand() {
             return
         }
 
-        when (action.lowercase()) {
-            "set" -> {
-                if (permission.isNullOrBlank()) {
-                    player.sendErrorMessage("You must specify a permission to set.")
-                    return
-                }
-
-                kitService.setPermission(name, permission)
-                player.sendSuccessMessage("Set permission for kit '$name' to '$permission'.")
-            }
-
-            "get" -> {
-                val current = kit.permission
-                if (current != null) {
-                    player.sendSuccessMessage("Kit '$name' requires permission: §f$current")
-                } else {
-                    player.sendSuccessMessage("Kit '$name' has no permission set.")
-                }
-            }
-
-            "clear" -> {
-                kitService.deletePermission(name)
-                player.sendSuccessMessage("Cleared permission for kit '$name'.")
-            }
-
-            else -> player.sendErrorMessage("Invalid action. Use §fset|get|clear")
+        if (permission == null) {
+            kitService.deletePermission(name)
+            player.sendSuccessMessage("Cleared permission for kit '$name'.")
+            return
         }
+        kitService.setPermission(name, permission)
+        player.sendSuccessMessage("Set permission for kit '$name' to '$permission'.")
     }
 
-    @Subcommand("setdisplayitem")
-    @CommandPermission(Perm.KIT_ADMIN)
-    @CommandCompletion("@kits @materials")
-    @Syntax("<kit> [item]")
-    fun onSetDisplayItem(player: Player, name: String, @Optional materialStr: String?) {
+    @Command("kit setdisplayitem <kit> [displayitem]")
+    @Permission(Perm.KIT_ADMIN)
+    fun onSetDisplayItem(
+        player: Player,
+        @Argument("kit", suggestions = "kits") name: String,
+        @Argument("displayitem", suggestions = "materials") materialStr: String?
+    ) {
         val kit = kitService.getAllKits().find { it.name.equals(name, ignoreCase = true) }
 
         if (kit == null) {
@@ -205,17 +180,22 @@ class KitCommand : SporeCommand() {
         player.sendSuccessMessage("Set display item for kit '$name' to ${material.name.lowercase()}.")
     }
 
-    @Subcommand("setcooldown")
-    @CommandPermission(Perm.KIT_ADMIN)
-    @CommandCompletion("@kits")
-    @Syntax("<kit> <time>")
-    fun onSetCooldown(player: Player, name: String, time: String) {
+    @Command("kit setcooldown <kit> [time]")
+    @Permission(Perm.KIT_ADMIN)
+    fun onSetCooldown(
+        player: Player,
+        @Argument("kit", suggestions = "kits") name: String,
+        @Argument("time", suggestions = "time") time: String?) {
         val kit = kitService.getAllKits().find { it.name.equals(name, ignoreCase = true) }
-        var suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
 
         if (kit == null) {
             player.sendErrorMessage("No kit found with the name '$name'.")
             return
+        }
+
+        if (time == null) {
+            kitService.setCooldown(name, null)
         }
 
         try {
@@ -227,12 +207,10 @@ class KitCommand : SporeCommand() {
         }
     }
 
-    @Subcommand("setitems")
-    @CommandPermission(Perm.KIT_ADMIN)
-    @CommandCompletion("@kits")
-    @Syntax("<kit>")
-    fun onSetKitItems(player: Player, name: String) {
-        var suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+    @Command("kit setitems <kit>")
+    @Permission(Perm.KIT_ADMIN)
+    fun onSetKitItems(player: Player, @Argument("kit", suggestions = "kits") name: String) {
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val kit = kitService.getAllKits().find { it.name.equals(name, ignoreCase = true) }
 
         if (kit == null) {
@@ -245,8 +223,8 @@ class KitCommand : SporeCommand() {
         Logger.log(suffix, player, Perm.LOG, "updated the kit items for the kit '$name'", false)
     }
 
-    @Subcommand("reload")
-    @CommandPermission(Perm.ADMIN)
+    @Command("kits reload")
+    @Permission(Perm.ADMIN)
     fun reload(sender: CommandSender) {
         try {
             kitService.reloadKits()

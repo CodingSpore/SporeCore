@@ -5,6 +5,7 @@ import de.exlll.configlib.ConfigurationException
 import de.exlll.configlib.YamlConfigurations
 import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
@@ -121,7 +122,7 @@ object PunishmentService {
                 webhook.addEmbed(embed)
                 webhook.setUsername(staffName)
                 webhook.setProfileURL(issuerSkinURL)
-                webhook.send()
+                webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
             } catch (ex: Exception) {
                 Logger.error("Failed to send punishment webhook: ${ex.message}")
             }
@@ -268,17 +269,17 @@ object PunishmentService {
         if (type == PunishmentType.BAN || type == PunishmentType.TEMPBAN || type == PunishmentType.KICK) {
             targetUser.save(UserManager.userCollection, silent = false)
         } else {
-            UserManager.save(targetUser)
+            UserManager.save(targetUser, SporeCore.instance.coreConfig.general.debug)
         }
 
 
         if (targetUser != punisher) {
-            UserManager.save(punisher)
+            UserManager.save(punisher, SporeCore.instance.coreConfig.general.debug)
         }
 
         logToDiscord(punishment)
         logPunishment(punishment)
-        val targetSuffix = if (Bukkit.getPlayer(targetUser.playerName) != null) chatService?.getPlayerSuffix(targetUser.player)?.translate() ?: "" else ""
+        val targetSuffix = if (Bukkit.getPlayer(targetUser.playerName) != null) chatService?.getPlayerSuffix(targetUser.player)?.legacyToMiniMessage() ?: "" else ""
         punisher.sendMessage("Successfully punished ${targetSuffix}${targetUser.playerName.blue()} for $reason.".blue())
 
         when (type) {
@@ -305,7 +306,7 @@ object PunishmentService {
         punishment.removalReason = reason
         punishment.removalDate = Date()
 
-        UserManager.save(target)
+        UserManager.save(target, SporeCore.instance.coreConfig.general.debug)
         return true
     }
 
@@ -398,7 +399,14 @@ object PunishmentService {
         reason: String
     ): String {
         val timeLeft = punishment.getDurationFormatted()
+        var rankSuffix = "&4"
+
+        if (punishment.getPunisherPlayer() != null) {
+            rankSuffix = chatService?.getPlayerSuffix(punishment.getPunisherPlayer())?.legacyToMiniMessage() ?: ""
+        }
+
         return template
+            .replace("%rankSuffix%", rankSuffix)
             .replace("%target%", user.playerName)
             .replace("%user%", senderUser.playerName)
             .replace("%reason%", reason)
@@ -452,11 +460,11 @@ object PunishmentService {
         var targetSuffix = ""
 
         if (punishment.getPunisherPlayer() != null) {
-            punisherSuffix = chatService?.getPlayerSuffix(punishment.getPunisherPlayer())?.translate() ?: ""
+            punisherSuffix = chatService?.getPlayerSuffix(punishment.getPunisherPlayer())?.legacyToMiniMessage() ?: ""
         }
 
         if (Bukkit.getOnlinePlayers().contains(punishment.getUser()?.player)) {
-            targetSuffix = chatService?.getPlayerSuffix(punishment.getUser()?.player)?.translate() ?: ""
+            targetSuffix = chatService?.getPlayerSuffix(punishment.getUser()?.player)?.legacyToMiniMessage() ?: ""
         }
 
         val timeFormatted = punishment.getDurationFormatted()

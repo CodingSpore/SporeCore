@@ -7,6 +7,7 @@ import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.config
 import me.clearedSpore.sporeCore.features.discord.command.DiscordLinkCommand
+import me.clearedSpore.sporeCore.features.discord.command.ProfileCommand
 import me.clearedSpore.sporeCore.features.discord.`object`.DiscordCommand
 import me.clearedSpore.sporeCore.features.discord.`object`.DiscordLinks
 import me.clearedSpore.sporeCore.features.punishment.`object`.PunishmentType
@@ -16,15 +17,18 @@ import me.clearedSpore.sporeCore.util.Perm
 import net.dv8tion.jda.api.JDA
 import net.dv8tion.jda.api.JDABuilder
 import net.dv8tion.jda.api.OnlineStatus
+import net.dv8tion.jda.api.Permission
 import net.dv8tion.jda.api.entities.Activity
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent
 import net.dv8tion.jda.api.hooks.ListenerAdapter
+import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions
 import net.dv8tion.jda.api.interactions.commands.OptionType
 import net.dv8tion.jda.api.interactions.commands.build.Commands
 import net.dv8tion.jda.api.requests.GatewayIntent
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
+import org.bukkit.util.permissions.DefaultPermissions
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -35,6 +39,7 @@ object DiscordService : ListenerAdapter() {
     private val commands = ConcurrentHashMap<String, DiscordCommand>()
     var initialized = false
     private var token: String = ""
+    private var jda: JDA? = null
 
     private val codes = ConcurrentHashMap<String, UUID>()
     private val expiry = ConcurrentHashMap<String, Long>()
@@ -53,7 +58,7 @@ object DiscordService : ListenerAdapter() {
 
         registerCommands()
 
-        val jda = JDABuilder.create(
+        jda = JDABuilder.create(
             token,
             GatewayIntent.GUILD_PRESENCES,
             GatewayIntent.GUILD_MEMBERS,
@@ -64,7 +69,7 @@ object DiscordService : ListenerAdapter() {
             .setStatus(getStatusType(config.status))
             .build()
 
-        jda.updateCommands().addCommands(
+        jda!!.updateCommands().addCommands(
             commands.values.map { cmd ->
                 val slash = Commands.slash(cmd.name, cmd.description)
                 cmd.options.forEach { opt ->
@@ -72,8 +77,8 @@ object DiscordService : ListenerAdapter() {
                         OptionType.STRING,
                         opt.name,
                         opt.description,
-                        opt.required
-                    )
+                        opt.required,
+                    ).defaultPermissions = DefaultMemberPermissions.enabledFor(opt.permission)
                 }
                 slash
             }
@@ -86,10 +91,10 @@ object DiscordService : ListenerAdapter() {
 
     fun validateConfig(token: String): Boolean {
         return token.isNotBlank() && try {
-            val jda = JDABuilder.createLight(token).build()
-            jda.awaitReady()
+            jda = JDABuilder.createLight(token).build()
+            jda!!.awaitReady()
 
-            jda.shutdownNow()
+            jda!!.shutdownNow()
             true
         } catch (ex: Exception) {
             ex.printStackTrace()
@@ -103,10 +108,11 @@ object DiscordService : ListenerAdapter() {
 
         Logger.info("[Discord] Attempting to reload...")
 
-        var jda = JDABuilder.createLight(config.botToken).build()
+//        jda = JDABuilder.createLight(config.botToken).build()
+        jda!!.presence.setPresence(null, null)
 
         try {
-            jda.presence.setPresence(getStatusType(config.status), getActivity(config.activity))
+            jda!!.presence.setPresence(getStatusType(config.status), getActivity(config.activity))
             Logger.info("[Discord] Successfully reloaded")
         } catch (ex: Exception) {
             Logger.error("[Discord] Could not reload")
@@ -125,6 +131,7 @@ object DiscordService : ListenerAdapter() {
     fun getStatusType(status: String): OnlineStatus {
         return when (status) {
             "ONLINE" -> OnlineStatus.ONLINE
+            "IDLE" -> OnlineStatus.IDLE
             "OFFLINE" -> OnlineStatus.OFFLINE
             "INVISIBLE" -> OnlineStatus.INVISIBLE
             "DO_NOT_DISTURB" -> OnlineStatus.DO_NOT_DISTURB
@@ -142,6 +149,7 @@ object DiscordService : ListenerAdapter() {
 
     fun registerCommands() {
         register(DiscordLinkCommand())
+        register(ProfileCommand())
     }
 
     fun register(command: DiscordCommand) {
@@ -156,7 +164,7 @@ object DiscordService : ListenerAdapter() {
     private fun requireLink(event: MessageReceivedEvent): DiscordLinks.Link? {
         DiscordLinks.get(event.author.id)?.let { return it }
         event.message.delete().queue(null) { }
-        event.channel.sendMessage("<@${event.author.id}> link your account with /link in-game first.")
+        event.message.reply("<@${event.author.id}> link your account with /link in-game first.")
             .queue({ it.delete().queueAfter(10, TimeUnit.SECONDS, null) { } }, { })
         return null
     }
@@ -164,21 +172,30 @@ object DiscordService : ListenerAdapter() {
     override fun onMessageReceived(event: MessageReceivedEvent) {
         val config = SporeCore.instance.coreConfig.discord
         if (event.author.isBot || !event.isFromGuild) return
+        if (SporeCore.instance.coreConfig.general.debug) Logger.warn("[Discord] DEBUG: \nAuthor: ${event.author.name}\nMessage: ${event.message.contentRaw}\nChannel: ${event.channel.id}")
+
+        if (event.message.toString().startsWith("/link", true)) {
+            event.message.reply(
+                "Oops! It seems you have to tried to link without properly calling the appropriate command. Make sure when you type `/link`, it immediately gives you the a input box for your code ")
+                .queue({ it.delete().queueAfter(10, TimeUnit.SECONDS, null) { } }, { })
+            return
+        }
+
         if (config.chatID.isNotEmpty() && event.channel.id != config.chatID) {
             if (
                 SporeCore.instance.coreConfig.features.channels &&
-                event.channel.id != ChatChannelService.getChannels().first().discordID
-                ) return
-            val channel = ChatChannelService.getChannels().first { it.discordID == event.channel.id }
+                ChatChannelService.getChannelByID(event.channel.id) == null
+            ) return
+            val channel = ChatChannelService.getChannelByID(event.channel.id)
             val link = requireLink(event) ?: return
-            val channelMessage = channel.message
+            val channelMessage = channel!!.message
             val serverName = "&dDiscord".translate()
             if (event.author.isBot) return
 
             val message = event.message.contentRaw.replace(Regex("[§&][0-9aA-fk-or]"), "").trim()
 
             var format = channelMessage
-                .replace("%servername%", "&7(${serverName}&7)")
+                .replace("%server_name%", "&7${serverName}&7")
                 .replace("%rankprefix%", "")
                 .replace("%ranksuffix%", "")
                 .replace("%player_name%", link.name)
@@ -188,7 +205,7 @@ object DiscordService : ListenerAdapter() {
             val formattedMessage = translatedTemplate.replace("%MESSAGE%", message)
 
             for (recipient in Bukkit.getOnlinePlayers()) {
-                if (recipient.hasPermission(channel.permission) && recipient.hasPermission(Perm.CHANNEL_ALLOW)) {
+                if (recipient.hasPermission(channel!!.permission) && recipient.hasPermission(Perm.CHANNEL_ALLOW)) {
                     val user = UserManager.get(recipient)
                     if (user != null && user.getSettingOrDefault(ChannelMessagesSetting())) {
                         recipient.sendMessage(formattedMessage)
@@ -227,7 +244,6 @@ object DiscordService : ListenerAdapter() {
             Logger.error("[Discord] The 'discordFormat' variable was found empty, please check the 'config.yml' file!")
         }
 
-//        Bukkit.getLogger().warning("[Discord] DEBUG: \nAuthor: ${event.author.name}\nMessage: ${event.message.contentRaw}\nChannel: ${event.channel.id}")
     }
 
     fun hasCode(player: UUID): Boolean {

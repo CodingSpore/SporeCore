@@ -7,7 +7,8 @@ import org.dizitart.no2.collection.Document
 data class ChatColor(
     var name: String,
     var colorString: String,
-    var material: String
+    var material: String,
+    var isGradient: Boolean = false
 ) {
 
     companion object {
@@ -17,6 +18,7 @@ data class ChatColor(
             val name = reader.string("name") ?: return null
             val colorString = reader.string("colorString") ?: return null
             val material = reader.string("material") ?: return null
+            val isGradient = reader.string("isGradient") != null
             return ChatColor(name, colorString, material)
         }
     }

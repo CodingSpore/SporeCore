@@ -11,6 +11,6 @@ data class Kit(
     val armor: List<ItemStack?>,
     val offHand: ItemStack? = null,
     val permission: String? = null,
-    val cooldown: Long? = null,
+    var cooldown: Long? = null,
     val displayItem: Material? = Material.CHEST,
 )

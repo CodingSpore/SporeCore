@@ -1,11 +1,14 @@
 package me.clearedSpore.sporeCore
 
-import me.clearedSpore.sporeAPI.command.SporeCommand
-import co.aikar.commands.Locales
-import co.aikar.commands.MessageKeys
+import co.aikar.commands.*
 import de.exlll.configlib.ConfigurationException
 import de.exlll.configlib.YamlConfigurations
-import me.clearedSpore.sporeAPI.SporeAcfPlugin
+import io.leangen.geantyref.TypeToken
+import io.papermc.paper.command.brigadier.CommandSourceStack
+import me.clearedSpore.sporeAPI.SporePlugin
+import me.clearedSpore.sporeAPI.command.SporeCommand
+import me.clearedSpore.sporeAPI.command.SporeCommandManager
+import me.clearedSpore.sporeAPI.command.cloud.SporeCloudCommandManager
 import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.*
 import me.clearedSpore.sporeAPI.util.CC.blue
@@ -79,6 +82,7 @@ import me.clearedSpore.sporeCore.task.TpsTask
 import me.clearedSpore.sporeCore.task.VanishTask
 import me.clearedSpore.sporeCore.user.UserListener
 import me.clearedSpore.sporeCore.user.UserManager
+import me.clearedSpore.sporeCore.util.CommandSuggestions
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.UpdateChecker
 import net.milkbowl.vault.chat.Chat
@@ -89,21 +93,23 @@ import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
-import org.bukkit.Registry
 import org.bukkit.attribute.Attribute
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.plugin.ServicePriority
+import org.incendo.cloud.bukkit.parser.selector.MultiplePlayerSelectorParser
 import java.io.File
 
 
-class SporeCore : SporeAcfPlugin() {
+class SporeCore : SporePlugin() {
 
     companion object {
         lateinit var instance: SporeCore
         lateinit var version: Version
     }
+
+    lateinit var commandManager: SporeCommandManager
 
     lateinit var coreConfig: CoreConfig
     lateinit var database: Database
@@ -122,7 +128,7 @@ class SporeCore : SporeAcfPlugin() {
 
     var totalCommands: Int = 0
     var discordEnabled: Boolean = false
-    var manualCommands: MutableList<SporeCommand> = mutableListOf()
+    var manualCommands: MutableList<BaseCommand> = mutableListOf()
 
     var freshStartup = true
 
@@ -150,6 +156,8 @@ class SporeCore : SporeAcfPlugin() {
 
         Logger.info("Loading SporeCore")
         Message.init(true)
+        commandManager = SporeCommandManager(this)
+        setupCloud(SporeCloudCommandManager(this))
         setupACF()
         Tasks.onInitialize(this)
         Perm.registerAll()
@@ -164,6 +172,7 @@ class SporeCore : SporeAcfPlugin() {
         DatabaseManager.init(dataFolder)
         database = DatabaseManager.getServerData()
         server.pluginManager.registerEvents(UserListener(), this)
+        UserManager.pruneAllPlaytimeHistory(DatabaseManager.getUserCollection())
 
         InventoryManager.startCleanupTask()
 
@@ -240,7 +249,7 @@ class SporeCore : SporeAcfPlugin() {
                     webhook.setMessage("✅ The server has started!")
                     webhook.setUsername("Console")
                     webhook.setProfileURL(consoleHeadURL)
-                    webhook.send()
+                    webhook.send(debug = instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     Logger.error("Failed to send server status webhook: ${ex.message}")
                 }
@@ -263,7 +272,7 @@ class SporeCore : SporeAcfPlugin() {
                 webhook.setMessage("🛑 The server has stopped!")
                 webhook.setUsername("Console")
                 webhook.setProfileURL(consoleHeadURL)
-                webhook.send()
+                webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
             } catch (ex: Exception) {
                 Logger.error("Failed to send server status webhook: ${ex.message}")
             }
@@ -325,6 +334,7 @@ class SporeCore : SporeAcfPlugin() {
         } catch (e: Exception) {
             Logger.error("Failed to startup discord bot!")
             e.printStackTrace()
+            return
         }
 
         registerCommand(LinkCommand())
@@ -368,10 +378,10 @@ class SporeCore : SporeAcfPlugin() {
         var manualListeners = 0
         server.pluginManager.registerEvents(TpsTask, this)
         manualListeners++
-        if (coreConfig.features.invRollback) {
-            server.pluginManager.registerEvents(InventoryListener(), this)
-            manualListeners++
-        }
+//        if (coreConfig.features.invRollback) {
+//            server.pluginManager.registerEvents(InventoryListener(), this)
+//            manualListeners++
+//        }
 
         Logger.info("Manually registered $manualListeners listeners")
 
@@ -391,7 +401,7 @@ class SporeCore : SporeAcfPlugin() {
 
     fun logStartupBanner() {
         val pluginName = "SporeCore"
-        val author = "ClearedSpore, kittyisdev"
+        val author = "ClearedSpore, DumbAtSkyblock"
         val serverType = Bukkit.getServer().name + " - " + Bukkit.getServer().version
 
         val features = mutableListOf<String>()
@@ -433,7 +443,9 @@ class SporeCore : SporeAcfPlugin() {
             Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §eYou are using a Developer version")
             Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §eof the plugin. This version may")
             Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §econtain bugs. Please report them")
-            Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §eto §fClearedSpore")
+            Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §eto §fthe support discord server")
+            Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §f")
+            Bukkit.getConsoleSender().sendMessage("§9[SporeCore] §bhttps://discord.gg/SuQ9Fgd9jd")
             Bukkit.getConsoleSender().sendMessage("")
         }
     }
@@ -470,6 +482,7 @@ class SporeCore : SporeAcfPlugin() {
             registerCommand(AnvilCommand())
             registerCommand(CartographyTableCommand())
             registerCommand(EnchantmentTableCommand())
+            registerCommand(EnderChestCommand())
             registerCommand(GrindstoneCommand())
             registerCommand(LoomCommand())
             registerCommand(SmithingTableCommand())
@@ -577,12 +590,22 @@ class SporeCore : SporeAcfPlugin() {
 
             Logger.info("Registered currency aliases: ${aliases.joinToString(", ")}")
         }
-
     }
 
     fun registerCommand(command: SporeCommand) {
         manualCommands.add(command)
         commandManager.registerCommand(command)
+        cloudCommandManager.register(command)
+    }
+
+    override fun setupCloud(manager: SporeCloudCommandManager) {
+        cloudCommandManager.manager.brigadierManager().setNativeNumberSuggestions(true)
+
+        val parserType = object : TypeToken<MultiplePlayerSelectorParser<CommandSourceStack>>() {}
+
+        cloudCommandManager.manager.brigadierManager().setNativeSuggestions(parserType, true)
+
+        CommandSuggestions.register(cloudCommandManager.manager)
     }
 
     fun setupACF() {
@@ -638,7 +661,7 @@ class SporeCore : SporeAcfPlugin() {
         commandManager.registerEnum<MessageType>()
         commandManager.registerEnum<InvestigationPriority>()
         commandManager.registerRegistryType(Enchantment::class.java) {
-            Registry.ENCHANTMENT.get(NamespacedKey.minecraft(it.lowercase().removePrefix("minecraft:")))
+            Enchantment.getByKey(NamespacedKey.minecraft(it.lowercase()))
         }
 
         commandManager.registerRegistryType(Attribute::class.java) {

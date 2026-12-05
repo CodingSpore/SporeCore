@@ -35,7 +35,7 @@ class FreezeListener : Listener {
     }
 
 
-    @EventHandler()
+    @EventHandler
     fun onBlockPlace(event: BlockPlaceEvent) {
         val player = event.player
 
@@ -47,7 +47,7 @@ class FreezeListener : Listener {
         }
     }
 
-    @EventHandler()
+    @EventHandler
     fun onBlockBreak(event: BlockBreakEvent) {
         val player = event.player
 
@@ -59,7 +59,7 @@ class FreezeListener : Listener {
         }
     }
 
-    @EventHandler()
+    @EventHandler
     fun onInteract(event: PlayerInteractEvent) {
         val player = event.player
 
@@ -71,7 +71,7 @@ class FreezeListener : Listener {
         }
     }
 
-    @EventHandler()
+    @EventHandler
     fun onDropItem(event: PlayerDropItemEvent) {
         val player = event.player
 
@@ -103,7 +103,7 @@ class FreezeListener : Listener {
     }
 
 
-    @EventHandler()
+    @EventHandler
     fun onBlockBreak(event: EntityDamageByEntityEvent) {
         if (event.damager !is Player) {
             return

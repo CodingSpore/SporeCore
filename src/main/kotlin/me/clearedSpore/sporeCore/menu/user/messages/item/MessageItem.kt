@@ -12,6 +12,7 @@ import me.clearedSpore.sporeCore.features.message.Message
 import me.clearedSpore.sporeCore.menu.user.messages.MessagesMenu
 import me.clearedSpore.sporeCore.user.User
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.Util.wrapWithColors
 import org.bukkit.Material
@@ -75,7 +76,7 @@ class MessageItem(
     override fun onClickEvent(clicker: Player, clickType: ClickType) {
         if (clickType == ClickType.SHIFT_LEFT && adminMode) {
             user.messages.remove(message)
-            user.save()
+            user.save(silent = SporeCore.instance.coreConfig.general.debug)
             clicker.sendSuccessMessage("Successfully deleted the message!")
             MessagesMenu(user, clicker, true).open(clicker)
             return

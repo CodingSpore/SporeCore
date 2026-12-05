@@ -3,12 +3,14 @@ package me.clearedSpore.sporeCore.features.reports
 import com.github.benmanes.caffeine.cache.Caffeine
 import me.clearedSpore.sporeAPI.task.SporeScheduledTask
 import me.clearedSpore.sporeAPI.task.Tasks
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Cooldown
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
+import me.clearedSpore.sporeAPI.util.Webhook
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
 import me.clearedSpore.sporeAPI.util.time.TimeUtil.hours
 import me.clearedSpore.sporeAPI.util.time.TimeUtil.toTicks
@@ -16,6 +18,7 @@ import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.DatabaseManager
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuidStr
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
+import me.clearedSpore.sporeCore.features.discord.DiscordService
 import me.clearedSpore.sporeCore.features.reports.`object`.Report
 import me.clearedSpore.sporeCore.features.reports.`object`.ReportAction
 import me.clearedSpore.sporeCore.features.reports.`object`.ReportStatus
@@ -51,14 +54,15 @@ object ReportService {
 
 
     fun report(reporter: Player, target: OfflinePlayer, reason: String, reportType: ReportType, evidence: String? = null) {
+        val dcConfig = SporeCore.instance.coreConfig.discord
         val report = Report(
             id = UUID.randomUUID().toString(),
             targetUuid = target.uniqueId.toString(),
             targetName = target.name ?: "Unknown",
-            targetSuffix = chatService?.getPlayerSuffix(target as? Player)?.translate() ?: "",
+            targetSuffix = if (target.isOnline) chatService?.getPlayerSuffix(target as? Player)?.legacyToMiniMessage() ?: "&f" else "&f",
             reporterUuid = reporter.uniqueId.toString(),
             reporterName = reporter.name,
-            reporterSuffix = chatService?.getPlayerSuffix(reporter)?.translate() ?: "",
+            reporterSuffix = chatService?.getPlayerSuffix(reporter)?.legacyToMiniMessage() ?: "",
             reason = reason,
             evidence = evidence,
             timestamp = System.currentTimeMillis(),
@@ -71,7 +75,7 @@ object ReportService {
 
         UserManager.get(target)?.run {
             this.pastReports.add(report)
-            this.save()
+            this.save(silent = SporeCore.instance.coreConfig.general.debug)
         }
 
         val config = SporeCore.instance.coreConfig.reports
@@ -115,6 +119,37 @@ object ReportService {
                 .replace("%count%", currentCount.toString())
             Bukkit.getOnlinePlayers().filter { it.hasPermission(Perm.REPORT_STAFF) }.forEach { it.sendMessage(msg.translate()) }
         }
+
+        if (dcConfig.reports.isNotEmpty()) {
+            Tasks.runAsync {
+                try {
+
+                    val webhook = Webhook(dcConfig.reports)
+
+                    if (dcConfig.reportsPing.isNotEmpty()) {
+                        webhook.setMessage(dcConfig.reportsPing)
+                    }
+
+                    val embed = Webhook.Embed()
+                        .setTitle("New Report")
+                        .setColor(0xFF0000)
+                        .setAuthor(reporter.name, DiscordService.getAvatarURL(reporter.uniqueId))
+                        .addField("Reporter", reporter.name, true)
+                        .addField("Target", report.targetName, true)
+                        .addField("Reason", reason, false)
+
+
+                    webhook.setProfileURL(DiscordService.getAvatarURL(reporter.uniqueId))
+                    webhook.setUsername(reporter.name)
+                    webhook.addEmbed(embed)
+
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
+                } catch (e: Exception) {
+                    Logger.error("Failed to send discord message!")
+                    e.printStackTrace()
+                }
+            }
+        }
     }
 
     fun sendReportButtons(player: Player, reportId: String, hasEvidence: Boolean) {
@@ -153,7 +188,7 @@ object ReportService {
         report.action = action
         report.staffName = player.name
         report.staffUuid = player.uuidStr()
-        report.staffSuffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+        report.staffSuffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         report.silent = silent
 
         val target = Bukkit.getOfflinePlayer(UUID.fromString(report.targetUuid))
@@ -167,12 +202,10 @@ object ReportService {
                 SporeCore.instance.coreConfig.reports.reportAccepted
                     .replace("%staff%", "${report.staffSuffix}${player.name}")
                     .replace("%target%", "${report.targetSuffix}${target.name.toString()}")
-                    .translate()
             } else {
                 SporeCore.instance.coreConfig.reports.reportDenied
                     .replace("%staff%", "${report.staffSuffix}${player.name}")
                     .replace("%target%", "${report.targetSuffix}${target.name.toString()}")
-                    .translate()
             }
             Message.broadcastMessageWithPermission(
                 broadcastMsg.translate(),
@@ -197,7 +230,7 @@ object ReportService {
                     ?.sendMessage(SporeCore.instance.coreConfig.reports.notifyReporter.translate())
             } else {
                 UserManager.get(UUID.fromString(report.reporterUuid))?.run {
-                    sendMessage(SporeCore.instance.coreConfig.reports.notifyReporter)
+                    sendMessage(SporeCore.instance.coreConfig.reports.notifyReporter.translate())
                     save()
                 } ?: player.sendErrorMessage("Failed to notify reporter! Please contact an administrator")
             }
@@ -231,7 +264,7 @@ object ReportService {
             .replace("%staff%", player.name)
             .translate()
         if (reporter.isOnline) {
-            Bukkit.getPlayer(reporter.uniqueId)?.sendMessage(msg.translate())
+            Bukkit.getPlayer(reporter.uniqueId)?.sendMessage(msg)
         } else {
             UserManager.get(UUID.fromString(report.reporterUuid))?.run {
                 sendMessage(msg)
@@ -273,7 +306,7 @@ object ReportService {
 
 
     fun cleanupReports() {
-        Logger.infoDB("Clearing reports....")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Clearing reports....")
 
         val config = SporeCore.instance.coreConfig.reports
         val defaultMaxAge = TimeUtil.parse(config.deletion).millis
@@ -286,14 +319,17 @@ object ReportService {
             if (now - report.timestamp >= maxAge) report else null
         }
 
-        if (toRemove.isEmpty()) return
+        if (toRemove.isEmpty()) {
+            if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("There were no reports to clear")
+            return
+        }
 
-        Logger.infoDB("Removing ${toRemove.size} reports")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Removing ${toRemove.size} reports")
 
         toRemove.forEach {
             reportCollection.remove(where("id").eq(it.id))
         }
 
-        Logger.infoDB("Removed ${toRemove.size} reports")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Removed ${toRemove.size} reports")
     }
 }

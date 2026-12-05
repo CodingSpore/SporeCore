@@ -1,6 +1,7 @@
 package me.clearedSpore.sporeCore.features.homes
 
 import me.clearedSpore.sporeAPI.util.Logger
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.homes.`object`.Home
 import me.clearedSpore.sporeCore.user.User
 import me.clearedSpore.sporeCore.user.UserManager
@@ -24,8 +25,8 @@ class HomeService {
 
         val home = Home(name, location)
         user.homes.add(home)
-        Logger.info("Created home '$name' for player ${user.playerName} at ${location.world?.name ?: "Unknown world"} [${location.blockX}, ${location.blockY}, ${location.blockZ}]")
-        UserManager.save(user)
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Created home '$name' for player ${user.playerName} at ${location.world?.name ?: "Unknown world"} [${location.blockX}, ${location.blockY}, ${location.blockZ}]")
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
 
@@ -37,8 +38,8 @@ class HomeService {
         }
 
         user.homes.remove(home)
-        Logger.info("Deleted home '$name' for player ${user.playerName}.")
-        UserManager.save(user)
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Deleted home '$name' for player ${user.playerName}.")
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
 

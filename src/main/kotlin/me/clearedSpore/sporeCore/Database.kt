@@ -25,6 +25,7 @@ data class Database(
         .put("name", warp.name)
         .put("permission", warp.permission)
         .putLocation("location", warp.location)
+        .put("displayItem", warp.displayItem)
         .build()
 
     private fun packagePurchaseToDocument(packagePurchase: PackagePurchase): Document = DocWriter()
@@ -82,7 +83,8 @@ data class Database(
                     val name = d.get("name") as? String ?: return@mapNotNull null
                     val location = DocReader(d).location("location") ?: return@mapNotNull null
                     val permission = d.get("permission") as? String
-                    Warp(name, location, permission)
+                    val displayItem = d.get("displayItem") as? Material
+                    Warp(name, location, permission, displayItem)
                 }.toMutableList(),
                 kits = kitDocs.mapNotNull { d ->
                     val name = d.get("name") as? String ?: return@mapNotNull null

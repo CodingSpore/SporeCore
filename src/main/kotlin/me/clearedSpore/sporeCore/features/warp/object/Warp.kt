@@ -2,12 +2,14 @@ package me.clearedSpore.sporeCore.features.warp.`object`
 
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.Material
 import org.dizitart.no2.collection.Document
 
 data class Warp(
     val name: String,
     val location: Location,
-    val permission: String? = null
+    val permission: String? = null,
+    val displayItem: Material? = Material.CHEST
 ) {
     fun toDocument(): Document = Document.createDocument().apply {
         put("name", name)
@@ -17,6 +19,7 @@ data class Warp(
         put("z", location.z)
         put("yaw", location.yaw)
         put("pitch", location.pitch)
+        put("displayItem", displayItem?.name)
         permission?.let { put("permission", it) } // only store if not null
     }
 
@@ -30,9 +33,10 @@ data class Warp(
             val yaw = (doc.get("yaw") as? Number)?.toFloat() ?: 0f
             val pitch = (doc.get("pitch") as? Number)?.toFloat() ?: 0f
             val name = doc.get("name") as? String ?: "Warp"
+            val displayItem = doc.get("displayItem") as? Material ?: Material.CHEST
             val permission = doc.get("permission") as? String // may be null
             val loc = Location(world, x, y, z, yaw, pitch)
-            return Warp(name, loc, permission)
+            return Warp(name, loc, permission, displayItem)
         }
     }
 }

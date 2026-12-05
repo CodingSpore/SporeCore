@@ -139,7 +139,7 @@ object CurrencySystemService {
     fun addBalance(sender: CommandSender, user: User, amount: Double, reason: String) {
         user.credits = user.credits + amount
         user.logCredit(CreditAction.ADDED, amount, reason)
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
         broadcastLog(sender, user, amount, CreditAction.ADDED, reason)
     }
 
@@ -149,7 +149,7 @@ object CurrencySystemService {
 
         broadcastLog(sender, user, amount, CreditAction.REMOVED, reason)
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
     fun removeBalance(user: User, amount: Double, reason: String) {
@@ -159,13 +159,13 @@ object CurrencySystemService {
         user.creditsSpent.add(CreditLog(CreditAction.SPENT, amount, reason, System.currentTimeMillis()))
         broadcastLog(Bukkit.getConsoleSender(), user, amount, CreditAction.SPENT, reason)
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
     fun setBalance(sender: CommandSender, user: User, amount: Double, reason: String) {
         user.credits = amount
         user.logCredit(CreditAction.SET, amount, reason)
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
         broadcastLog(sender, user, amount, CreditAction.SET, reason)
     }
 

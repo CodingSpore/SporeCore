@@ -1,12 +1,17 @@
 package me.clearedSpore.sporeCore.features.chat.channel
 
+import me.clearedSpore.sporeAPI.exception.LoggedException
+import me.clearedSpore.sporeAPI.task.Tasks
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
+import me.clearedSpore.sporeAPI.util.Webhook
 import me.clearedSpore.sporeCore.ChannelConfig
 import me.clearedSpore.sporeCore.ChatChannelsConfig
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.ChatService
 import me.clearedSpore.sporeCore.features.chat.channel.`object`.Channel
+import me.clearedSpore.sporeCore.features.discord.DiscordService
 import me.clearedSpore.sporeCore.features.setting.impl.ChannelMessagesSetting
 import me.clearedSpore.sporeCore.user.User
 import me.clearedSpore.sporeCore.user.UserManager
@@ -22,26 +27,27 @@ object ChatChannelService {
     val config = SporeCore.instance.coreConfig
 
     fun setChannel(user: User, channel: Channel) {
-        Logger.info("Setting user ${user.playerName} channel to ${channel.id}")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Setting user ${user.playerName} channel to ${channel.id}")
         user.channel = channel.id
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
     fun resetChannel(user: User) {
         user.channel = ""
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
     }
 
 
     fun sendChannelMessage(player: Player, message: String, channel: Channel) {
         val permission = channel.permission
         val channelMessage = channel.message
-        val prefix = chatService?.getPlayerPrefix(player)?.translate() ?: ""
-        var suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+        val prefix = chatService?.getPlayerPrefix(player)!!.legacyToMiniMessage()
+        var suffix = chatService.getPlayerSuffix(player)!!.legacyToMiniMessage()
 
         var format = channelMessage
             .replace("%rankprefix%", prefix)
             .replace("%ranksuffix%", suffix)
+            .replace("%server_name%", config.general.serverName)
             .replace("%player_name%", player.name)
             .replace("%message%", message)
 
@@ -60,11 +66,40 @@ object ChatChannelService {
                 }
             }
         }
+
+        val dcMessage = org.bukkit.ChatColor.stripColor(message)!!
+            .replace(Regex("&[0-9a-fk-orA-FK-OR]"), "")
+            .replace(Regex("<#[a-fA-F0-9]{6}>"), "")
+            .replace(Regex("<[a-zA-Z_:]+>"), "")
+            .replace("@", "")
+
+        val webhook = Webhook(channel.discordWebhook)
+            .setMessage(dcMessage)
+            .setProfileURL(DiscordService.getAvatarURL(player.uniqueId))
+            .setUsername("${player.name} (${config.general.serverName})")
+        Tasks.runAsync {
+            try {
+                webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
+            } catch (ex: Exception) {
+                throw LoggedException(
+                    userMessage = "Failed to send message to Discord.",
+                    internalMessage = "Failed to send message to Discord",
+                    channel = LoggedException.Channel.GENERAL,
+                    developerOnly = false,
+                    cause = ex
+                ).also { it.log() }
+            }
+        }
+
     }
 
 
     fun getChannelBySymbol(symbol: String): Channel? {
         return getChannels().firstOrNull { it.symbol == symbol }
+    }
+
+    fun getChannelByID(id: String): Channel? {
+        return getChannels().firstOrNull { it.discordID == id }
     }
 
     fun getChannelByName(channelID: String?): Channel? {

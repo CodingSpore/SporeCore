@@ -4,8 +4,10 @@ import lombok.Getter
 import lombok.Setter
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeCore.DatabaseManager
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.warp.`object`.Warp
 import org.bukkit.Location
+import org.bukkit.Material
 
 @Getter
 @Setter
@@ -25,7 +27,7 @@ class WarpService {
 
     fun reloadWarps() {
         warps.clear()
-        Logger.info("Loading warps from database...")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Loading warps from database...")
 
         val allWarps = db.warps
         if (allWarps.isEmpty()) {
@@ -58,14 +60,14 @@ class WarpService {
             }
         }
 
-        Logger.info("Loaded $loaded warps (${failed} failed).")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Loaded $loaded warps (${failed} failed).")
         warps.values.forEach { warp ->
             val perm = warp.permission ?: "None"
-            Logger.info(" - ${warp.name} (Permission: $perm)")
+            if (SporeCore.instance.coreConfig.general.debug) Logger.info(" - ${warp.name} (Permission: $perm)")
         }
     }
 
-    fun createWarp(name: String, location: Location) {
+    fun createWarp(name: String, location: Location, permission: String?) {
         val key = name.lowercase()
 
         if (warps.containsKey(key)) {
@@ -73,12 +75,12 @@ class WarpService {
             return
         }
 
-        val warp = Warp(name, location, null)
+        val warp = Warp(name, location, permission)
         warps[key] = warp
         db.warps.add(warp)
 
         DatabaseManager.saveServerData()
-        Logger.info("Created a new warp called '$name' at ${location.world?.name ?: "Unknown world"} [${location.blockX}, ${location.blockY}, ${location.blockZ}]")
+        if (SporeCore.instance.coreConfig.general.debug) Logger.info("Created a new warp called '$name' at ${location.world?.name ?: "Unknown world"} [${location.blockX}, ${location.blockY}, ${location.blockZ}] with permission $permission")
     }
 
     fun deleteWarp(name: String) {
@@ -107,7 +109,7 @@ class WarpService {
             if (index != -1) db.warps[index] = updated
 
             DatabaseManager.saveServerData()
-            Logger.infoDB("Permission for warp '$warpName' set to '$permission'")
+            if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Permission for warp '$warpName' set to '$permission'")
         } else {
             Logger.warn("Tried to set permission for warp '$warpName' but it was not found.")
         }
@@ -125,9 +127,23 @@ class WarpService {
             if (index != -1) db.warps[index] = updated
 
             DatabaseManager.saveServerData()
-            Logger.infoDB("Permission cleared for warp '$warpName'")
+            if (SporeCore.instance.coreConfig.general.debug) Logger.infoDB("Permission cleared for warp '$warpName'")
         } else {
             Logger.warn("Tried to clear permission for warp '$warpName' but it was not found.")
         }
+    }
+
+    fun setDisplayItem(warpName: String, material: Material) {
+        val key = warpName.lowercase()
+        val warp = warps[key] ?: return Logger.warn("Warp '$warpName' not found.")
+
+        val updated = warp.copy(displayItem = material)
+        warps[key] = updated
+
+        val index = db.warps.indexOfFirst { it.name.equals(warpName, ignoreCase = true) }
+        if (index != -1) db.warps[index] = updated
+
+        DatabaseManager.saveServerData()
+        Logger.infoDB("Set display item for warp '$warpName' to $material")
     }
 }

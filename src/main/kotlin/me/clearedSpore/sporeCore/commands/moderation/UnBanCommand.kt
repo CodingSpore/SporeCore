@@ -3,6 +3,7 @@ package me.clearedSpore.sporeCore.commands.moderation
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message
@@ -19,15 +20,22 @@ import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
+import org.incendo.cloud.annotation.specifier.Greedy
+import org.incendo.cloud.annotations.Argument
+import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
 
 @CommandAlias("unban")
 @CommandPermission(Perm.UNBAN)
 class UnBanCommand : SporeCommand() {
 
-    @Default
-    @CommandCompletion("@players @removalReasons")
-    @Syntax("<player> <reason>")
-    fun onUnban(sender: CommandSender, targetName: String, reason: String) {
+    @Command("unban <player> [reason]")
+    @Permission(Perm.UNBAN)
+    fun onUnban(
+        sender: CommandSender,
+        @Argument("player", suggestions = "players") targetName: String,
+        @Argument("reason") @Greedy reason: String?
+    ) {
         val target = Bukkit.getOfflinePlayer(targetName)
         val targetUser = UserManager.get(target)
 
@@ -54,11 +62,11 @@ class UnBanCommand : SporeCommand() {
             sender.sendMessage("${target.name} is not currently banned.".red())
             return
         }
-        val success = targetUser.unban(senderUser, active.id, reason)
+        val success = targetUser.unban(senderUser, active.id, reason ?: "No reason provided")
         var format = ""
 
         if (sender is Player) {
-            var suffix = chatService?.getPlayerSuffix(sender)?.translate() ?: ""
+            var suffix = chatService?.getPlayerSuffix(sender)?.legacyToMiniMessage() ?: ""
 
             format = PunishmentService.config.logs.unBan
                 .replace("%ranksuffix%", suffix)
@@ -67,13 +75,13 @@ class UnBanCommand : SporeCommand() {
             }
         }
         if (success) {
-            val msg = format.translate()
+            val msg = format
             val formatted = PunishmentService.buildRemovalMessage(
                 msg,
                 active,
                 targetUser,
                 senderUser,
-                reason
+                reason ?: "No reason provided"
             )
             Message.broadcastMessageWithPermission(formatted, Perm.PUNISH_LOG)
             sender.sendMessage("Successfully unbanned &f${target.name}.".blue())

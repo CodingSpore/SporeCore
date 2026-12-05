@@ -12,12 +12,12 @@ object ChatColorService {
 
     fun setColor(user: User, color: ChatColor) {
         user.chatColor = color
-        user.save()
+        user.save(silent = SporeCore.instance.coreConfig.general.debug)
     }
 
     fun resetColor(user: User) {
         user.chatColor = getDefaultColor()
-        user.save()
+        user.save(silent = SporeCore.instance.coreConfig.general.debug)
     }
 
     fun getColor(user: User): ChatColor {

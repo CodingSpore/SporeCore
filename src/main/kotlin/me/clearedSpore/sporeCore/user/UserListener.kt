@@ -4,8 +4,11 @@ import me.clearedSpore.sporeAPI.exception.LoggedException
 import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.bold
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
+import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
+import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.firstPart
 import me.clearedSpore.sporeAPI.util.StringUtil.hasFlag
 import me.clearedSpore.sporeAPI.util.Webhook
@@ -15,6 +18,7 @@ import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuidStr
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
+import me.clearedSpore.sporeCore.features.chat.channel.`object`.Channel
 import me.clearedSpore.sporeCore.features.discord.DiscordService
 import me.clearedSpore.sporeCore.features.eco.EconomyService
 import me.clearedSpore.sporeCore.features.logs.LogsService
@@ -23,7 +27,10 @@ import me.clearedSpore.sporeCore.features.message.Message
 import me.clearedSpore.sporeCore.features.mode.ModeService
 import me.clearedSpore.sporeCore.features.punishment.PunishmentService
 import me.clearedSpore.sporeCore.features.punishment.`object`.PunishmentType
+import me.clearedSpore.sporeCore.features.setting.impl.ChannelMessagesSetting
 import me.clearedSpore.sporeCore.features.setting.impl.JoinMsgSetting
+import me.clearedSpore.sporeCore.features.setting.impl.LogsSetting
+import me.clearedSpore.sporeCore.features.setting.impl.PunishmentLogsSetting
 import me.clearedSpore.sporeCore.features.setting.impl.StaffmodeOnJoinSetting
 import me.clearedSpore.sporeCore.features.setting.impl.TryLogSetting
 import me.clearedSpore.sporeCore.features.vanish.VanishService
@@ -31,10 +38,10 @@ import me.clearedSpore.sporeCore.inventory.InventoryManager
 import me.clearedSpore.sporeCore.inventory.`object`.InventoryData
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.Util.parsePlaceholders
-import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.Sound
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
@@ -77,7 +84,7 @@ class UserListener : Listener {
                 PunishmentService.getMessage(ban.type),
                 ban
             )
-            event.disallow(PlayerLoginEvent.Result.KICK_BANNED, Component.text(message))
+            event.disallow(PlayerLoginEvent.Result.KICK_BANNED, message)
 
             if (PunishmentService.config.settings.notifyTry) {
                 val tryTemplate = when (ban.type) {
@@ -110,7 +117,7 @@ class UserListener : Listener {
             if (altPunishment != null && !user.isIPBanExempt) {
                 if (PunishmentService.config.alts.autoBan) {
                     val evasionScreen = PunishmentService.buildAltEvasionScreen(user, altPunishment)
-                    event.disallow(PlayerLoginEvent.Result.KICK_OTHER, Component.text(evasionScreen.joinToString("\n")))
+                    event.disallow(PlayerLoginEvent.Result.KICK_OTHER, evasionScreen.joinToString("\n"))
                 }
 
                 if (PunishmentService.config.alts.notifyStaff) {
@@ -145,7 +152,7 @@ class UserListener : Listener {
 
         user.lastJoin = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
         UserManager.startAutoSave(user)
 
         Logger.infoDB("Loaded user data for ${player.name} (${player.uniqueId})")
@@ -156,7 +163,7 @@ class UserListener : Listener {
     fun onJoin(event: PlayerJoinEvent) {
         val player = event.player
         val user = UserManager.getIfLoaded(player.uniqueId) ?: return
-        val suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val config = SporeCore.instance.coreConfig
         val joinConfig = SporeCore.instance.coreConfig.join
         val db = DatabaseManager.getServerData()
@@ -190,7 +197,7 @@ class UserListener : Listener {
                 val formatted = msg.replace("%player%", player.name)
                     .replace("%join_count%", db.totalJoins.toString())
                     .translate()
-                Bukkit.broadcast(Component.text(formatted))
+                Bukkit.broadcastMessage(formatted)
             }
 
 
@@ -227,8 +234,7 @@ class UserListener : Listener {
         if (joinConfig.title.isNotBlank()) {
             var title = joinConfig.title
             title = title.replace("%player%", player.name)
-//            player.sendTitle(title.translate(), "")
-            player.showTitle(net.kyori.adventure.title.Title.title(Component.text(title), Component.empty()))
+            player.sendTitle(title.translate(), "")
         }
 
 
@@ -271,7 +277,19 @@ class UserListener : Listener {
             player.sendMessage("Enabled ${mode.name} mode".blue())
         }
 
+        if (player.hasPermission(Perm.MODE_ALLOW)) {
+            if (
+                !user.getSettingOrDefault(ChannelMessagesSetting()) ||
+                !user.getSettingOrDefault(LogsSetting()) ||
+                !user.getSettingOrDefault(PunishmentLogsSetting()) ||
+                !user.getSettingOrDefault(TryLogSetting())
+            ) {
+                Tasks.runLaterAsync(100) {
+                    player.sendErrorMessage("&lREMINDER: &r&#F50000You have some important staff settings disabled. If you wish to start receiving them again, use /settings!".legacyToMiniMessage())
+                }
 
+            }
+        }
 
         if (
             config.features.vanish &&
@@ -285,7 +303,8 @@ class UserListener : Listener {
                 }
         }
 
-        UserManager.save(user)
+        user.pruneHistory()
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
 
         val logConfig = config.logs
@@ -302,13 +321,11 @@ class UserListener : Listener {
             && config.joinLeaveMessages.join.isNotBlank()
             && !autoStaff
             && !VanishService.vanishedPlayers.contains(player.uniqueId)) {
-            event.joinMessage(Component.text(
-                config.joinLeaveMessages.join
-                    .translate()
-                    .parsePlaceholders(player)
-            ))
+            event.joinMessage = config.joinLeaveMessages.join
+                .translate()
+                .parsePlaceholders(player)
         } else if (!config.joinLeaveMessages.enabled) {
-            event.joinMessage(null)
+            event.joinMessage = null
         }
 
         if(user.messages.isNotEmpty()) {
@@ -320,7 +337,7 @@ class UserListener : Listener {
                 oldMessages.forEach { message ->
                     user.messages.remove(message)
                 }
-                user.save()
+                user.save(silent = SporeCore.instance.coreConfig.general.debug)
             }
         }
 
@@ -336,7 +353,7 @@ class UserListener : Listener {
                 .addEmbed(embed)
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -362,7 +379,7 @@ class UserListener : Listener {
                 .addEmbed(embed)
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -381,7 +398,7 @@ class UserListener : Listener {
     fun onQuit(event: PlayerQuitEvent) {
         val player = event.player
         val user = UserManager.getIfLoaded(player.uniqueId) ?: return
-        val suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val config = SporeCore.instance.coreConfig
         val features = SporeCore.instance.coreConfig.features
 
@@ -395,7 +412,7 @@ class UserListener : Listener {
 
         if (features.modes && ModeService.isInMode(player)) {
             Logger.log(suffix, player, Perm.LOG, "&rleft the game silently", false)
-            event.quitMessage(null)
+            event.quitMessage = null
             wasVanished = true
             ModeService.toggleMode(player, playerIssued = false)
             VanishService.unVanish(player.uniqueId, playerIssued = false)
@@ -420,28 +437,26 @@ class UserListener : Listener {
         }
 
         val quitTime = System.currentTimeMillis()
+        user.addSession(joinTime, quitTime)
         user.totalPlaytime += quitTime - joinTime
-        user.playtimeHistory.add(joinTime to quitTime)
 
         val twoWeeksAgo = System.currentTimeMillis() - (14L * 24 * 60 * 60 * 1000)
         user.playtimeHistory.removeIf { it.first < twoWeeksAgo }
 
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
         UserManager.stopAutoSave(player.uniqueId)
         UserManager.remove(player.uniqueId)
 
         if (wasVanished) {
-            event.quitMessage(null)
+            event.quitMessage = null
         } else {
             if (config.joinLeaveMessages.enabled && config.joinLeaveMessages.leave.isNotBlank()) {
-                event.quitMessage(Component.text(
-                    config.joinLeaveMessages.leave
-                        .translate()
-                        .parsePlaceholders(player)
-                ))
+                event.quitMessage = config.joinLeaveMessages.leave
+                    .translate()
+                    .parsePlaceholders(player)
             } else if (!config.joinLeaveMessages.enabled) {
-                event.quitMessage(null)
+                event.quitMessage = null
             }
 
         }
@@ -458,7 +473,7 @@ class UserListener : Listener {
 
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -484,7 +499,7 @@ class UserListener : Listener {
                 .addEmbed(embed)
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",

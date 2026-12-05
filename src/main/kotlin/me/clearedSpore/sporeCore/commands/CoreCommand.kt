@@ -12,6 +12,7 @@ import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.green
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.CC.white
@@ -19,6 +20,7 @@ import me.clearedSpore.sporeAPI.util.Cooldown
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
+import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.Webhook
 import me.clearedSpore.sporeAPI.util.log
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
@@ -36,6 +38,7 @@ import me.clearedSpore.sporeCore.features.currency.`object`.CreditLog
 import me.clearedSpore.sporeCore.features.currency.`object`.PackagePurchase
 import me.clearedSpore.sporeCore.features.discord.DiscordService
 import me.clearedSpore.sporeCore.features.eco.EconomyService
+import me.clearedSpore.sporeCore.features.logs.LogsService.cleanupLogs
 import me.clearedSpore.sporeCore.features.mode.ModeService
 import me.clearedSpore.sporeCore.features.punishment.PunishmentService
 import me.clearedSpore.sporeCore.features.punishment.`object`.PunishmentType
@@ -51,30 +54,36 @@ import me.clearedSpore.sporeCore.util.button.CallbackRegistry
 import me.clearedSpore.sporeCore.util.button.TextButton
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
+import org.incendo.cloud.annotations.Argument
+import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
+import java.awt.Color
 import java.io.File
 import java.util.*
 import java.util.concurrent.CompletableFuture
 import kotlin.random.Random
 
-@CommandAlias("sporecore|core")
 @RegisterCommand
 class CoreCommand : SporeCommand() {
 
     private val startTime = System.currentTimeMillis()
 
-    @Default()
+    @Command("core help")
+    @Command("sporecore help")
     fun onHelp(help: CommandHelp) {
         help.showHelp()
     }
 
-    @Subcommand("reload")
-    @CommandPermission(Perm.ADMIN)
+    @Command("core reload")
+    @Command("sporecore reload")
+    @Permission(Perm.ADMIN)
     fun onReload(sender: CommandSender) {
         val plugin = SporeCore.instance
         val config = plugin.coreConfig
         sender.sendMessage("Reloading SporeCore asynchronously...".blue())
-        var suffix = if (sender is Player) chatService?.getPlayerSuffix(sender)?.translate() ?: "" else ""
+        var suffix = if (sender is Player) chatService?.getPlayerSuffix(sender)?.legacyToMiniMessage() ?: "" else ""
 
         val startTime = System.currentTimeMillis()
         Logger.initialize(config.general.prefix)
@@ -97,7 +106,7 @@ class CoreCommand : SporeCommand() {
                     ModeService.initialize()
                 }
 
-                if (config.discord.enabled) {
+                if (config.discord.enabled && DiscordService.initialized) {
                     DiscordService.reload()
                 }
 
@@ -186,8 +195,9 @@ class CoreCommand : SporeCommand() {
         }
     }
 
-    @Subcommand("checkupdate")
-    @CommandPermission(Perm.UPDATECHEKER)
+    @Command("core checkupdate")
+    @Command("sporecore checkupdate")
+    @Permission(Perm.UPDATECHEKER)
     fun onCheck(sender: CommandSender) {
         val plugin = SporeCore.instance
         val checker = plugin.updateChecker
@@ -204,7 +214,8 @@ class CoreCommand : SporeCommand() {
         }
     }
 
-    @Subcommand("version")
+    @Command("core version")
+    @Command("sporecore version")
     fun onVersion(sender: CommandSender) {
         val desc = SporeCore.instance.description
         val formattedVersion = when (version) {
@@ -216,7 +227,8 @@ class CoreCommand : SporeCommand() {
         sender.sendMessage("Author(s): ".white() + desc.authors.joinToString(", ").blue())
     }
 
-    @Subcommand("info")
+    @Command("core info")
+    @Command("sporecore info")
     fun onInfo(sender: CommandSender) {
         val uptime = System.currentTimeMillis() - startTime
         val uptimeFormatted = formatDuration(uptime)
@@ -235,11 +247,14 @@ class CoreCommand : SporeCommand() {
     }
 
 
-    @Subcommand("user get")
-    @CommandPermission(Perm.ADMIN)
-    @Syntax("<player> <field>")
-    @CommandCompletion("@players @nothing")
-    fun onUserGet(sender: CommandSender, playerName: String, fieldName: String) {
+    @Command("core user <player> get <field>")
+    @Command("sporecore user <player> get <field>")
+    @Permission(Perm.ADMIN)
+    fun onUserGet(
+        sender: CommandSender,
+        @Argument("player", suggestions = "players") playerName: String,
+        @Argument("field") fieldName: String
+    ) {
         val target = Bukkit.getOfflinePlayer(playerName)
 
         if (!target.hasPlayedBefore() && !target.isOnline) {
@@ -263,14 +278,18 @@ class CoreCommand : SporeCommand() {
         sender.sendMessage("Value of '$fieldName' for ${target.name}: ".blue() + value.toString().noTranslate())
     }
 
-    @Subcommand("staffrollback")
-    @CommandPermission("*")
-    @Syntax("<staff> <time>")
-    @CommandCompletion("@players @times")
-    fun onStaffRollback(sender: CommandSender, staffName: String, timeArg: String, @Optional confirm: String?) {
+    @Command("core staffrollback <player> <time> [confirm]")
+    @Command("sporecore staffrollback <player> <time> [confirm]")
+    @Permission("*")
+    fun onStaffRollback(
+        sender: CommandSender,
+        @Argument("player", suggestions = "players") staffName: String,
+        @Argument("time", suggestions = "time") timeArg: String,
+        @Argument("confirm") confirm: String?
+    ) {
         val start = System.currentTimeMillis()
         sender.sendMessage("Processing...".blue())
-        var suffix = if (sender is Player) chatService?.getPlayerSuffix(sender)?.translate() ?: "" else ""
+        var suffix = if (sender is Player) chatService?.getPlayerSuffix(sender)?.legacyToMiniMessage() ?: "" else ""
 
         Tasks.runAsync {
             val staffPlayer = Bukkit.getOfflinePlayers()
@@ -376,7 +395,7 @@ class CoreCommand : SporeCommand() {
                 }
 
                 if (removed) rollbackCount++
-                UserManager.save(targetUser)
+                UserManager.save(targetUser, SporeCore.instance.coreConfig.general.debug)
             }
 
             val end = System.currentTimeMillis()
@@ -398,7 +417,7 @@ class CoreCommand : SporeCommand() {
                 .setProfileURL("https://cdn.modrinth.com/data/8X4HqUuD/980c64224cb4fb48829d90a0d51c36b565ad8a05_96.webp")
             Tasks.runAsync {
                 try {
-                    webhook.send()
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                 } catch (ex: Exception) {
                     throw LoggedException(
                         userMessage = "Failed to send message to Discord.",
@@ -413,8 +432,9 @@ class CoreCommand : SporeCommand() {
     }
 
 
-    @Subcommand("dumpdb")
-    @CommandPermission(Perm.ADMIN)
+    @Command("core dumpdb")
+    @Command("sporecore dumpdb")
+    @Permission(Perm.ADMIN)
     fun onDumpDB(sender: CommandSender) {
         sender.sendMessage("Dumping database to JSON...".blue())
 
@@ -479,10 +499,10 @@ class CoreCommand : SporeCommand() {
         }
     }
 
-    @Subcommand("wiki")
-    @CommandPermission("sporecore.wiki")
-    @CommandCompletion("currency|punishments|channels|modes|inventory|discord|selector|reports|investigation")
-    fun onWiki(sender: CommandSender, @Optional @Name("feature") feature: String?) {
+    @Command("core wiki [feature]")
+    @Command("sporecore wiki [feature]")
+    @Permission("sporecore.wiki")
+    fun onWiki(sender: CommandSender, @Argument("feature", suggestions = "features") feature: String?) {
 
         val base = "https://spore-plugins.gitbook.io/sporecore/"
 
@@ -514,9 +534,10 @@ class CoreCommand : SporeCommand() {
         sender.sendMessage("Wiki for &e$key&7: &f$url".blue())
     }
 
-    @Subcommand("simulate-lag")
-    @CommandPermission("*")
-    fun simulatelag(sender: CommandSender, ms: Long) {
+    @Command("core simulate-lag <milliseconds>")
+    @Command("sporecore simulate-lag <milliseconds>")
+    @Permission("*")
+    fun simulatelag(sender: CommandSender, @Argument("milliseconds") ms: Long) {
         sender.sendMessage("Server will now lag for " + ms + " milliseconds!".blue())
 
         try {
@@ -526,10 +547,10 @@ class CoreCommand : SporeCommand() {
         }
     }
 
-    @Subcommand("generateusers")
-    @CommandPermission("*")
-    @Private
-    fun onGenerate(sender: CommandSender, amountArg: Int?) {
+    @Command("sporecore generateusers <amount>")
+    @Command("core generateusers <amount>")
+    @Permission("*")
+    fun onGenerate(sender: CommandSender, @Argument("amount") amountArg: Int?) {
 
         if (sender is Player) {
             sender.sendMessage("You can only run this command trough console!".red())
@@ -602,7 +623,7 @@ class CoreCommand : SporeCommand() {
                     user.credits = (purchased - spentSoFar).coerceAtLeast(0.0)
                     user.balance = Random.nextInt(0, 2000).toDouble()
 
-                    UserManager.save(user)
+                    UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
                     created++
                 }
 
@@ -619,11 +640,15 @@ class CoreCommand : SporeCommand() {
     }
 
 
-    @Subcommand("user set")
-    @CommandPermission(Perm.ADMIN)
-    @Syntax("<player> <field> <value>")
-    @CommandCompletion("@players @nothing")
-    fun onUserSet(sender: CommandSender, playerName: String, fieldName: String, value: String) {
+    @Command("sporecore user <player> set <field> <value>")
+    @Command("core user <player> set <field> <value>")
+    @Permission(Perm.ADMIN)
+    fun onUserSet(
+        sender: CommandSender,
+        @Argument("player", suggestions = "players") playerName: String,
+        @Argument("field") fieldName: String,
+        @Argument("value") value: String
+    ) {
         val target = Bukkit.getOfflinePlayer(playerName)
 
         if (!target.hasPlayedBefore() && !target.isOnline) {
@@ -653,7 +678,7 @@ class CoreCommand : SporeCommand() {
                 else -> value
             }
             field.set(user, castValue)
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             sender.sendMessage("Set '$fieldName' for ${target.name} to $value.".blue())
         } catch (ex: Exception) {
             sender.sendMessage("Failed to set value: ${ex.message}".red())
@@ -661,19 +686,17 @@ class CoreCommand : SporeCommand() {
         }
     }
 
-    @Subcommand("callback")
-    @Syntax("<id>")
-    @Private
-    fun onCallback(sender: CommandSender, id: String) {
+    @Command("sproecore callback <id>")
+    @Command("core callback <id>")
+    private fun onCallback(sender: CommandSender, @Argument("id") id: String) {
         CallbackRegistry.execute(sender, id)
     }
 
 
-    @Subcommand("user info")
-    @CommandPermission(Perm.ADMIN)
-    @Syntax("<player>")
-    @CommandCompletion("@players")
-    fun onUserInfo(sender: CommandSender, playerName: String) {
+    @Command("sporecore user info <player>")
+    @Command("core user info <player>")
+    @Permission(Perm.ADMIN)
+    fun onUserInfo(sender: CommandSender, @Argument("player", suggestions = "players") playerName: String) {
         val target = Bukkit.getOfflinePlayer(playerName)
         val user = UserManager.get(target.uniqueId)
 
@@ -740,10 +763,63 @@ class CoreCommand : SporeCommand() {
         }
     }
 
+    @Command("sporecore deletealllogs [confirm]")
+    @Command("core deletealllogs [confirm]")
+    @Permission(Perm.ADMIN)
+    fun onDeleteLogs(sender: CommandSender, @Argument("confirm") confirm: String?) {
+        val dcConfig = SporeCore.instance.coreConfig.discord
+        check(sender is ConsoleCommandSender) {
+            sender.sendErrorMessage("Only console can execute this command")
+            return
+        }
+
+        if (confirm.isNullOrEmpty() || confirm != "confirm") {
+            Logger.error("")
+            Logger.error("            §c§lWARNING              ")
+            Logger.error("§9Are you sure you want to do this?")
+            Logger.error("§9You are about to clear all logs")
+            Logger.error("§c§nThis action cannot be undone!")
+            Logger.error("§9Run §f/sporecore deletealllogs confirm" + "§9 to confirm")
+            Logger.error("")
+            return
+        }
+
+        if (dcConfig.rollback.isNotEmpty()) {
+            Tasks.runAsync {
+                try {
+
+                    val webhook = Webhook(dcConfig.rollback)
+
+                    if (dcConfig.rollbackPing.isNotEmpty()) {
+                        webhook.setMessage(dcConfig.rollbackPing)
+                    }
+
+                    val embed = Webhook.Embed()
+                        .setTitle("Logs Cleared")
+                        .setColor(0xFF0000)
+                        .setAuthor("Console", DiscordService.getConsoleAvatar())
+                        .setDescription("All logs have been cleared through Console. If this wasn't authorized, please check console logs to see who executed this.")
+
+
+                    webhook.setProfileURL(DiscordService.getConsoleAvatar())
+                    webhook.setUsername("Console")
+                    webhook.addEmbed(embed)
+
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
+                } catch (e: Exception) {
+                    Logger.error("Failed to send discord message!")
+                    e.printStackTrace()
+                }
+            }
+        }
+
+        cleanupLogs(true)
+    }
+
 
     fun displayPendingInventories(sender: CommandSender, user: User) {
         if (user.pendingInventories.isEmpty()) {
-            sender.sendMessage("   User has no pending inventories".red())
+            sender.sendMessage("User has no pending inventories".red())
             return
         }
 
@@ -766,7 +842,7 @@ class CoreCommand : SporeCommand() {
                     try {
                         user.pendingInventories.remove(inventory.id)
                         sender.sendMessage("Successfully removed the inventory.".blue())
-                        UserManager.save(user)
+                        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
                     } catch (e: Exception) {
                         sender.sendMessage("Failed to delete inventory!".red())
                     }

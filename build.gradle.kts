@@ -8,10 +8,11 @@ plugins {
 }
 
 group = "me.clearedSpore"
-version = "2.8.4"
+version = "2.8.5"
 
 repositories {
     mavenCentral()
+    mavenLocal()
     maven("https://repo.aikar.co/content/groups/aikar/")
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://jitpack.io")
@@ -33,14 +34,15 @@ dependencies {
     compileOnly("org.projectlombok:lombok:1.18.30")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7")
 
+
     implementation("org.yaml:snakeyaml:2.0")
     implementation("co.aikar:acf-paper:0.5.1-SNAPSHOT") {
         exclude(group = "com.google.code.gson")
         exclude(group = "org.yaml", module = "snakeyaml")
     }
     implementation("com.github.Exlll.ConfigLib:configlib-yaml:v4.6.1")
-    implementation("eu.sporedev:sporeapi-acf:11.0.0")
-    implementation("eu.sporedev:sporeapi-paper:11.0.0")
+    implementation("eu.sporedev:sporeapi-acf:11.1.5")
+    implementation("eu.sporedev:sporeapi-paper:11.1.5")
     implementation("xyz.xenondevs.invui:invui-kotlin:2.5.1")
     compileOnly("org.dizitart:nitrite:4.3.2")
     compileOnly(platform("org.dizitart:nitrite-bom:4.3.2"))

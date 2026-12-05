@@ -4,6 +4,7 @@ import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
 import co.aikar.commands.annotation.Optional
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.features.punishment.`object`.Punishment
 import me.clearedSpore.sporeCore.menu.punishment.history.HistoryMenu
@@ -46,7 +47,7 @@ class HistoryCommand : SporeCommand() {
                         targetUser.punishments[index] = updated
                     }
                 }
-                UserManager.save(targetUser)
+                UserManager.save(targetUser, SporeCore.instance.coreConfig.general.debug)
             }
 
             HistoryMenu(player, target).open(player)
@@ -64,7 +65,7 @@ class HistoryCommand : SporeCommand() {
                         user.punishments[index] = updated
                     }
                 }
-                UserManager.save(user)
+                UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             }
 
             HistoryMenu(player, player).open(player)

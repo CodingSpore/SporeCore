@@ -50,7 +50,7 @@ class ClaimItem(
 
         if (data == null) {
             user.pendingInventories.remove(inventoryId)
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             clicker.sendErrorMessage("This inventory no longer exists.")
             clicker.closeInventory()
             return
@@ -62,7 +62,7 @@ class ClaimItem(
 
                 user.pendingInventories.remove(inventoryId)
                 InventoryManager.removeInventory(inventoryId)
-                UserManager.save(user)
+                UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
                 clicker.closeInventory()
                 clicker.sendSuccessMessage("Successfully rolled back your inventory!")

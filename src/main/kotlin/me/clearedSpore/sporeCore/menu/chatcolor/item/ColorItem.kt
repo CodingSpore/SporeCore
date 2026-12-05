@@ -6,6 +6,7 @@ import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeCore.features.chat.ChatService
+import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.chat.color.ChatColorService
 import me.clearedSpore.sporeCore.features.chat.color.`object`.ChatColor
 import me.clearedSpore.sporeCore.menu.util.NoUserItem
@@ -52,10 +53,13 @@ class ColorItem(
 
         if (hasPerm) {
             lore.add("Preview:".blue())
-            lore.add("${ChatService.getPrefixColor(player)}${player.name}: ${color.colorString}This chat color is so cool!".translate())
+            lore.add("&f${ChatService.getPrefix(player)}${chatService?.getPlayerSuffix(player)}${player.name}&r&f: ${color.colorString}This chat color is so cool!".translate())
             lore.add("")
             lore.add("Click to select this color.".blue())
         } else {
+            lore.add("Preview:".blue())
+            lore.add("&f${ChatService.getPrefix(player)}${chatService?.getPlayerSuffix(player)}${player.name}&r&f: ${color.colorString}This chat color is so cool!".translate())
+            lore.add("")
             lore.add("You don't have permission for this color.".red())
         }
 

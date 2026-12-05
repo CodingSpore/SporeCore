@@ -6,21 +6,25 @@ import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userFail
 import me.clearedSpore.sporeCore.inventory.InventoryManager
 import me.clearedSpore.sporeCore.user.UserManager
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import org.incendo.cloud.annotations.Argument
+import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
 
 @CommandAlias("inventorymanager|invmanager|invm")
 @CommandPermission(Perm.ADMIN)
 @RegisterCommand
 class InventoryManagerCommand : SporeCommand() {
 
-    @Subcommand("remove")
-    @CommandPermission(Perm.INV_DELETE)
-    fun onRemove(sender: CommandSender, targetName: String, id: String) {
+    @Command("invmanager remove <player> <id>")
+    @Permission(Perm.INV_DELETE)
+    fun onRemove(sender: CommandSender, @Argument("player", suggestions = "players") targetName: String, @Argument("id") id: String) {
         val target = Bukkit.getOfflinePlayer(targetName)
         val uuid = target.uniqueId
         val user = UserManager.get(uuid)
@@ -34,17 +38,16 @@ class InventoryManagerCommand : SporeCommand() {
 
         if (inventory != null) {
             user.pendingInventories.remove(inventory)
-            UserManager.save(user)
+            UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
             sender.sendMessage("Inventory $id removed!".blue())
         } else {
             sender.sendMessage("No pending inventory with ID $id found.".red())
         }
     }
 
-    @Subcommand("clearall player")
-    @CommandCompletion("@players")
-    @CommandPermission(Perm.INV_ADMIN)
-    fun onClear(sender: CommandSender, targetName: String) {
+    @Command("invmanager clearall player <player>")
+    @Permission(Perm.INV_ADMIN)
+    fun onClear(sender: CommandSender, @Argument("player", suggestions = "players") targetName: String) {
         val target = Bukkit.getOfflinePlayer(targetName)
 
         val inventories = InventoryManager.getInventoriesOf(target)
@@ -69,9 +72,9 @@ class InventoryManagerCommand : SporeCommand() {
         sender.sendMessage("Took $total ms to clear $removed inventories!".blue())
     }
 
-    @Subcommand("clearall all")
+    @Command("invmanager clearall [confirm]")
     @CommandPermission(Perm.INV_ADMIN)
-    fun onClearAll(sender: CommandSender, @Optional confirm: String?) {
+    fun onClearAll(sender: CommandSender, @Argument("confirm") confirm: String?) {
         val inventories = InventoryManager.inventoryCollection
 
         sender.sendMessage("Finding inventories..".blue())

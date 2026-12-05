@@ -4,9 +4,12 @@ import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.CommandAlias
 import co.aikar.commands.annotation.Default
 import co.aikar.commands.annotation.Syntax
+import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
+import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Cooldown
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.joinWithSpaces
@@ -23,15 +26,19 @@ import me.clearedSpore.sporeCore.util.Util.noTranslate
 import org.bukkit.Bukkit
 import org.bukkit.Sound
 import org.bukkit.entity.Player
+import org.incendo.cloud.annotation.specifier.Greedy
+import org.incendo.cloud.annotations.Argument
+import org.incendo.cloud.annotations.Command
 
-
-@CommandAlias("reply|r")
 class ReplyCommand : SporeCommand() {
 
-    @Default
-    @Syntax("<message>")
-    fun onReply(player: Player, messageParts: String) {
-        var suffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+    @Command("reply <message>")
+    @Command("r <message>")
+    fun onReply(
+        player: Player,
+        @Argument("message") @Greedy messageParts: String
+    ) {
+        var suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         val message: String = messageParts.joinWithSpaces()
         val lastSenderId = PMService.getLastSender(player)
 
@@ -46,7 +53,7 @@ class ReplyCommand : SporeCommand() {
         }
 
         val target = Bukkit.getPlayer(lastSenderId)
-        var targetSuffix = chatService?.getPlayerSuffix(player)?.translate() ?: ""
+        var targetSuffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         if (target == null || !target.isOnline) {
             player.sendErrorMessage("Your last sender is not online.")
             return
@@ -67,10 +74,10 @@ class ReplyCommand : SporeCommand() {
         PMService.setLastSender(player, target)
 
         Cooldown.addCooldown("msg_cooldown", player.uniqueId)
-        player.sendMessage("You » $suffix${target.name}&r&#1D91FF: &f".blue() + message.noTranslate())
+        player.sendMessage("&#1D91FFYou » $targetSuffix${target.name}&r&#1D91FF:".blue() + " ".white() + message.noTranslate())
         player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BELL, 1.0f, 1.0f)
 
-        target.sendMessage("$suffix${player.name}&r&#1D91FF » You: &f".blue() + message.noTranslate())
+        target.sendMessage("$suffix${player.name}&r&#1D91FF » You:".blue() + " ".white() + message.noTranslate())
         target.playSound(target.location, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f)
 
         if (SporeCore.instance.coreConfig.logs.privateMessages) {

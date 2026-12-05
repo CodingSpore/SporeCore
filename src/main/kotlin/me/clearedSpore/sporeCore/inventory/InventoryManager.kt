@@ -51,7 +51,7 @@ object InventoryManager {
 
     fun startCleanupTask() {
         cleanupTask?.cancel()
-        cleanupTask = Tasks.runRepeatedAsync(1.hours.toTicks(), 1.hours.toTicks()) { cleanupExpired() }
+        cleanupTask = Tasks.runRepeatedAsync(1.hours.toTicks(), 1.hours.toTicks()) { cleanupExpiredOrAll(false) }
     }
 
     fun hasPendingInventory(playerId: UUID): Boolean {
@@ -80,14 +80,14 @@ object InventoryManager {
 
     fun clearAll() {
         cachedInventories.clear()
-        inventoryCollection.clear()
+        cleanupExpiredOrAll(true)
     }
 
 
     fun addPlayerInventory(player: Player, storeReason: String = ""): InventoryData {
         val id = UUID.randomUUID().toString()
         val data = InventoryData.fromPlayer(player, id, player.location, storeReason)
-        putCached(data)
+        Tasks.runAsync { putCached(data) }
         return data
     }
 
@@ -126,7 +126,7 @@ object InventoryManager {
                     }
 
                     user.pendingInventories.add(inventory.id)
-                    UserManager.save(user)
+                    UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
                 }
             }
         } else {
@@ -171,24 +171,34 @@ object InventoryManager {
     }
 
 
-    fun cleanupExpired() {
-        Logger.infoDB("Clearing inventories....")
+    fun cleanupExpiredOrAll(force: Boolean) {
+        if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Clearing inventories....")
         val config = SporeCore.instance.coreConfig.inventories
         val maxAge = TimeUtil.parse(config.deletion).millis
         val now = System.currentTimeMillis()
 
-        val toRemove = cachedInventories.values.filter { now - it.timestamp >= maxAge }
+        Tasks.runAsync {
+            val toRemove =
+                if (!force) cachedInventories.values.filter { now - it.timestamp >= maxAge }
+                else cachedInventories.values
 
-        if (toRemove.isEmpty()) return
+            if (toRemove.isEmpty()) {
+                if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("There are no inventories to clear")
+                return@runAsync
+            }
 
-        Logger.infoDB("Removing ${toRemove.size} inventories")
+            if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Removing ${toRemove.size} inventories")
 
-        toRemove.forEach {
-            cachedInventories.remove(it.id)
-            inventoryCollection.remove(FluentFilter.where("id").eq(it.id))
+            toRemove.forEach {
+                cachedInventories.remove(it.id)
+                inventoryCollection.remove(FluentFilter.where("id").eq(it.id))
+            }
+            val end = System.currentTimeMillis()
+            val total = end - now
+            if (SporeCore.instance.coreConfig.general.debug || force) Logger.infoDB("Removed ${toRemove.size} inventories. §7(${total}ms)")
         }
 
-        Logger.infoDB("Removed ${toRemove.size} inventories")
+
     }
 }
 

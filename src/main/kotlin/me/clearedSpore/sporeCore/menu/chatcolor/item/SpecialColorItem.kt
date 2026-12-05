@@ -5,6 +5,7 @@ import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.`object`.ChatFormat
 import me.clearedSpore.sporeCore.user.UserManager
 import org.bukkit.Material
@@ -95,7 +96,7 @@ class SpecialColorItem(
         ).any { it }
 
         user.chatFormat = format
-        UserManager.save(user)
+        UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
         val status = if (format.none) "reset all formats" else "toggled ${codeSymbol}${formatKey}"
         clicker.sendMessage("You have $status!".blue())

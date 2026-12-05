@@ -67,7 +67,7 @@ class SoftRollbackItem(
 
                         clicker.closeInventory()
 
-                        val messageId = webhook.send()
+                        val messageId = webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
                         if (messageId != null) {
                             data.messageID = messageId
                             InventoryManager.putCached(data)
