@@ -24,7 +24,7 @@ class PingCommand : SporeCommand() {
     @Command("ping [player]")
     fun onPing(sender: Player, @Argument("player", suggestions = "players") onlineTarget: Player?) {
         val target = onlineTarget?.player ?: sender
-        val targetSuffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
+        val targetSuffix = chatService?.getPlayerSuffix(target)?.translate() ?: ""
         val ping = target.ping
 
         val formattedPing = when {
