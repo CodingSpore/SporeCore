@@ -43,9 +43,10 @@ class GodCommand : SporeCommand() {
             )
             return
         }
-        var targetSuffix = chatService?.getPlayerSuffix(target as Player)?.legacyToMiniMessage() ?: ""
+        var targetSuffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
 
-        sender.sendMessage("GodMode ${if (target.isInvulnerable) "enabled" else "disabled"} for $targetSuffix${target.player}".blue() + ".".blue())
+        sender.sendMessage("GodMode ${if (target.isInvulnerable) "enabled" else "disabled"} for $targetSuffix${target.name}".blue() + ".".blue())
+        target.isInvulnerable = !target.isInvulnerable
         Logger.log(
             suffix,
             sender,
