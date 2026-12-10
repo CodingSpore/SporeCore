@@ -1,8 +1,6 @@
 package me.clearedSpore.sporeCore.commands.spawn
 
 import me.clearedSpore.sporeAPI.command.SporeCommand
-import co.aikar.commands.annotation.CommandAlias
-import co.aikar.commands.annotation.Default
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeCore.DatabaseManager
 import me.clearedSpore.sporeCore.util.TeleportService.awaitTeleport

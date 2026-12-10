@@ -30,9 +30,8 @@ class RepairAllCommand : SporeCommand() {
                 if (item != null && item.type != Material.AIR) {
                     item.durability = 0
                 }
-                sender.sendMessage("All your items have been repaired.".blue())
             }
-
+            sender.sendMessage("All your items have been repaired.".blue())
             return
         }
 
