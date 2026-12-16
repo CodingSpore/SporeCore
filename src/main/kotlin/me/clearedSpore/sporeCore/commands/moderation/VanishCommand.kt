@@ -25,6 +25,7 @@ class VanishCommand : SporeCommand() {
 
     @Command("vanish [player]")
     @Command("v [player]")
+    @Permission(Perm.VANISH)
     fun onVanish(sender: CommandSender, @Argument("player", suggestions = "players") target: Player?) {
         var suffix = if (sender is Player) chatService?.getPlayerSuffix(sender)?.legacyToMiniMessage() ?: "" else ""
         var targetSuffix = if (target != null) chatService?.getPlayerSuffix(target.player)?.legacyToMiniMessage() ?: "" else ""

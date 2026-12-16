@@ -27,6 +27,9 @@ import org.incendo.cloud.bukkit.data.MultiplePlayerSelector
 class ItemCommand : SporeCommand() {
 
     @Command("i <material> <amount> [players]")
+    @Command("item <material> <amount> [players]")
+    @Command("give <material> <amount> [players]")
+    @Permission(Perm.GIVE)
         fun onGive(
         sender: Player,
         @Argument("material", suggestions = "materials") material: Material,
