@@ -1,6 +1,7 @@
 package me.clearedSpore.sporeCore.features.kit
 
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
@@ -116,7 +117,7 @@ class KitService {
         if (index != -1) db.kits[index] = updated
 
         DatabaseManager.saveServerData()
-        player.sendSuccessMessage("Updated items for kit ${kit.name.white()}.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fUpdated items for kit ${kit.name.white()}.")
     }
 
     fun setCooldown(kitName: String, input: String?) {
@@ -152,19 +153,19 @@ class KitService {
         val user = UserManager.get(player.uniqueId)
 
         if (kit == null) {
-            player.sendErrorMessage("Kit '$name' not found.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Kit '$name' not found.")
             return
         }
 
         if (kit.permission != null && !player.hasPermission(kit.permission)) {
-            player.sendErrorMessage("You don’t have permission to use this kit.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don’t have permission to use this kit.")
             return
         }
 
         if (kit.cooldown != null && user != null && user.hasKitCooldown(kit.id)) {
             val remaining = user.getKitCooldownRemaining(kit.id)
             val formatted = TimeUtil.formatDuration(remaining, TimeUtil.TimeUnitStyle.LONG)
-            player.sendErrorMessage("You must wait $formatted before using this kit again.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must wait $formatted before using this kit again.")
             return
         }
 
@@ -232,7 +233,7 @@ class KitService {
 
         player.updateInventory()
 
-        player.sendSuccessMessage(
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), 
             "You have received kit ${kit.name.white()}"
         )
 

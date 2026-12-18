@@ -13,6 +13,7 @@ import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.Util.parsePlaceholders
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
+import org.bukkit.metadata.FixedMetadataValue
 import java.util.*
 
 
@@ -26,6 +27,7 @@ object VanishService {
 
         vanishedPlayers.add(uuid)
         userPlayer.isSleepingIgnored = true
+        userPlayer.setMetadata("vanished", FixedMetadataValue(SporeCore.instance, true))
         val config = SporeCore.instance.coreConfig
         if (!wasInMode && config.joinLeaveMessages.vanish && config.joinLeaveMessages.leave.isNotEmpty() && playerIssued) {
             Bukkit.broadcastMessage(
@@ -77,6 +79,7 @@ object VanishService {
 
         vanishedPlayers.remove(uuid)
         userPlayer.isSleepingIgnored = false
+        userPlayer.removeMetadata("vanished", SporeCore.instance)
         val config = SporeCore.instance.coreConfig
         if (!wasInMode && config.joinLeaveMessages.vanish && config.joinLeaveMessages.join.isNotEmpty() && playerIssued) {
             Bukkit.broadcastMessage(

@@ -29,13 +29,13 @@ class CommandListener : Listener {
         val user = UserManager.get(sender)
 
         if(user == null){
-            sender.sendErrorMessage("Failed to load your user data! Please retry in a few seconds.\n If this issue keeps happening contact an administrator!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to load your user data! Please retry in a few seconds.\n If this issue keeps happening, contact an administrator!")
             event.isCancelled = true
             return
         }
 
         if(user.isMuted() && punishConfig.settings.blockedMutedCommands.contains(command.lowercase())){
-            sender.sendErrorMessage("You can't run that command while being muted!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You can't run that command while being muted!")
             event.isCancelled = true
             return
         }

@@ -157,13 +157,29 @@ object ModeService {
                     InventoryManager.restoreInventory(player, inv)
                 }
             }
+            data?.let {
+                player.gameMode = it.previousGamemode
+                player.allowFlight = it.previousFlight
+                // Always set this to false!!
+                player.isInvulnerable = false
+                if (mode.tpBack) {
+                    it.previousLocation?.let { loc -> player.teleportAsync(loc) }
+                }
+            }
+            activeModeData.remove(player)
 
-            if (mode.vanish && SporeCore.instance.coreConfig.joinLeaveMessages.vanish && !user.getSettingOrDefault(VanishOnMMLeaveSetting()) && playerIssued) {
+            if (mode.vanish && !user.getSettingOrDefault(VanishOnMMLeaveSetting()) && playerIssued) {
                 VanishService.unVanish(player.uniqueId, true)
-                Bukkit.broadcastMessage(
-                    SporeCore.instance.coreConfig.joinLeaveMessages.join
-                        .translate()
-                        .parsePlaceholders(player))
+                if (
+                    SporeCore.instance.coreConfig.joinLeaveMessages.enabled &&
+                    SporeCore.instance.coreConfig.joinLeaveMessages.vanish
+                    ) {
+                    Bukkit.broadcastMessage(
+                        SporeCore.instance.coreConfig.joinLeaveMessages.join
+                            .translate()
+                            .parsePlaceholders(player)
+                    )
+                }
                 if (SporeCore.instance.coreConfig.discord.chat.isNotEmpty()) {
                     val embed = Webhook.Embed()
                         .setColor(0x00FF00)
@@ -190,17 +206,6 @@ object ModeService {
                 }
             }
 
-            data?.let {
-                player.gameMode = it.previousGamemode
-                player.allowFlight = it.previousFlight
-                // Always set this to false!!
-                player.isInvulnerable = false
-                if (mode.tpBack) {
-                    it.previousLocation?.let { loc -> player.teleportAsync(loc) }
-                }
-            }
-
-            activeModeData.remove(player)
 
         } catch (ex: Exception) {
             Logger.error("Error removing mode for ${player.name}: ${ex.message}")
@@ -259,13 +264,18 @@ object ModeService {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("%player%", player.name))
             }
 
-            if (mode.vanish && SporeCore.instance.coreConfig.joinLeaveMessages.vanish && !isVanished && playerIssued) {
+            if (mode.vanish && !isVanished && playerIssued) {
                 VanishService.vanish(player.uniqueId, true)
-                Bukkit.broadcastMessage(
-                    SporeCore.instance.coreConfig.joinLeaveMessages.leave
-                        .translate()
-                        .parsePlaceholders(player))
-
+                if (
+                    SporeCore.instance.coreConfig.joinLeaveMessages.enabled &&
+                    SporeCore.instance.coreConfig.joinLeaveMessages.vanish
+                ) {
+                    Bukkit.broadcastMessage(
+                        SporeCore.instance.coreConfig.joinLeaveMessages.leave
+                            .translate()
+                            .parsePlaceholders(player)
+                    )
+                }
                 if (SporeCore.instance.coreConfig.discord.chat.isNotEmpty()) {
                     val embed = Webhook.Embed()
                         .setColor(0xFF0000)

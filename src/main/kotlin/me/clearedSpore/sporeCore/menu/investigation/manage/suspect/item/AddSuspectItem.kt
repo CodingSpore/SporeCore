@@ -2,6 +2,7 @@ package me.clearedSpore.sporeCore.menu.investigation.manage.suspect.item
 
 import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.ChatInputService
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
@@ -16,6 +17,7 @@ import me.clearedSpore.sporeCore.menu.investigation.manage.role.RoleManageMenu
 import me.clearedSpore.sporeCore.menu.investigation.manage.suspect.SuspectMenu
 import me.clearedSpore.sporeCore.user.UserManager
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
@@ -36,16 +38,16 @@ class AddSuspectItem(
 
     override fun onClickEvent(clicker: Player, clickType: ClickType) {
         val investigation = IGService.findInvestigation(investigationID)!!
-        clicker.sendSuccessMessage("Please provide the suspect name")
+        clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fPlease provide the suspect name")
         ChatInputService.begin(clicker, true) { name ->
             val user = UserManager.get(name)
 
             if (user == null) {
-                clicker.sendErrorMessage("That player does not exist!")
+                clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player does not exist!")
                 return@begin
             }
 
-            clicker.sendSuccessMessage("Why are you adding this suspect to the investigation?")
+            clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fWhy are you adding this suspect to the investigation?")
             ChatInputService.begin(clicker, true) { description ->
 
                 val suspect = Suspect(
@@ -58,7 +60,7 @@ class AddSuspectItem(
 
                 investigation.suspects.add(suspect)
                 IGService.updateInvestigation(investigation)
-                clicker.sendSuccessMessage("Successfully added $name as a suspect to the investigation.")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully added $name as a suspect to the investigation.")
                 logAction(
                     investigation.id,
                     IGLogType.STAFF,

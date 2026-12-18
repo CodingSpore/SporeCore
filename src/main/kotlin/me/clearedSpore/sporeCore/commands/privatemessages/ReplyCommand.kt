@@ -43,21 +43,21 @@ class ReplyCommand : SporeCommand() {
         val lastSenderId = PMService.getLastSender(player)
 
         if (Cooldown.isOnCooldown("msg_cooldown", player.uniqueId)) {
-            player.sendErrorMessage("Please wait before doing that again")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Please wait before doing that again")
             return
         }
 
         if (lastSenderId == null) {
-            player.sendErrorMessage("You don't have anyone to reply to!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have anyone to reply to!")
             return
         }
 
         val target = Bukkit.getPlayer(lastSenderId)
-        var targetSuffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
         if (target == null || !target.isOnline) {
-            player.sendErrorMessage("Your last sender is not online.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Your last sender is not online.")
             return
         }
+        var targetSuffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
 
         val user = UserManager.get(target)
 
@@ -67,7 +67,7 @@ class ReplyCommand : SporeCommand() {
         }
 
         if (!user.getSettingOrDefault(PrivateMessagesSetting()) && !player.hasPermission(Perm.PM_BYPASS)) {
-            player.sendErrorMessage("That player has private messages disabled!".red())
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player has private messages disabled!".red())
             return
         }
 

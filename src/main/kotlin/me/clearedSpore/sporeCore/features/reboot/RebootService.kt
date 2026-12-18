@@ -1,5 +1,6 @@
 package me.clearedSpore.sporeCore.features.reboot
 
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
@@ -11,7 +12,7 @@ import kotlin.math.roundToLong
 
 
 object RebootService {
-    private var rebootTask: BukkitTask? = null
+    private var rebootTask: ScheduledTask? = null
     private var rebootEndTime: Long = 0L
     private var cancelled = false
     private val plugin = SporeCore.instance
@@ -33,13 +34,13 @@ object RebootService {
 
         val countdownSeconds = listOf(5, 4, 3, 2, 1)
 
-        rebootTask = Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
+        rebootTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { _ ->
             val now = System.currentTimeMillis()
             val remaining = rebootEndTime - now
 
             if (cancelled) {
                 rebootTask?.cancel()
-                return@Runnable
+                return@runAtFixedRate
             }
 
             checkpointTimes.forEachIndexed { index, checkpoint ->
@@ -49,7 +50,7 @@ object RebootService {
                 }
             }
 
-            if (remaining <= countdownSeconds.max()!! * 1000) {
+            if (remaining <= countdownSeconds.max() * 1000) {
                 val secondsLeft = (remaining / 1000.0).roundToLong().toInt()
                 if (secondsLeft in countdownSeconds) {
                     sendRebootMessage(remaining, true)
@@ -61,7 +62,7 @@ object RebootService {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "restart")
                 rebootTask?.cancel()
             }
-        }, 20L, 20L)
+        }, 20, 20)
     }
 
     fun cancelReboot() {

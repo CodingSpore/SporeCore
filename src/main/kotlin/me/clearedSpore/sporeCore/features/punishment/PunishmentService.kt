@@ -14,6 +14,7 @@ import me.clearedSpore.sporeAPI.util.Webhook
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.discord.DiscordService
+import me.clearedSpore.sporeCore.features.discord.`object`.DiscordLinks
 import me.clearedSpore.sporeCore.features.message.Message
 import me.clearedSpore.sporeCore.features.message.MessageType
 import me.clearedSpore.sporeCore.features.punishment.config.PunishmentConfig
@@ -179,6 +180,7 @@ object PunishmentService {
         providedType: PunishmentType?,
         providedTime: String?
     ) {
+        val coreConfig = SporeCore.instance.coreConfig
         if (recentPunishments.getIfPresent(targetUser.uuid) != null) {
             punisher.player?.sendMessage("That player was recently punished!".red())
             return
@@ -186,7 +188,7 @@ object PunishmentService {
 
         val linkedDCID = punisher.discordID
 
-        if (linkedDCID == null && punisher is Player) {
+        if (config.discord.requireLinked && !punisher.isConsole && linkedDCID == null) {
             punisher.sendMessage("You must have your account linked before you can punish".red())
             punisher.sendMessage("Run /link to link your account!".blue())
             return

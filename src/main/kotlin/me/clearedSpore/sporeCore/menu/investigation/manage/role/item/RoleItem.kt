@@ -3,6 +3,7 @@ package me.clearedSpore.sporeCore.menu.investigation.manage.role.item
 import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.capitalizeFirstLetter
 import me.clearedSpore.sporeCore.extension.PlayerExtension.safeUuidStr
@@ -14,6 +15,7 @@ import me.clearedSpore.sporeCore.features.investigation.`object`.enum.IGLogType
 import me.clearedSpore.sporeCore.menu.investigation.manage.role.RoleManageMenu
 import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -66,7 +68,7 @@ class RoleItem(
             val action = if (type == RoleManageMenu.RoleType.ADMIN) "demoted" else "promoted"
 
             IGService.updateInvestigation(investigation)
-            clicker.sendSuccessMessage("Successfully $action ${investigation.getName(staff)}")
+            clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully $action ${investigation.getName(staff)}")
             logAction(investigation.id, IGLogType.STAFF, clicker.safeUuidStr(), "${action.capitalizeFirstLetter()} ${investigation.getName(staff)}")
             RoleManageMenu(investigation.id, clicker).open(clicker)
         }
@@ -80,7 +82,7 @@ class RoleItem(
                     investigation.staff.remove(staff)
                 }
                 IGService.updateInvestigation(investigation)
-                clicker.sendSuccessMessage("Successfully removed ${investigation.getName(staff)}")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully removed ${investigation.getName(staff)}")
                 logAction(investigation.id, IGLogType.STAFF, clicker.safeUuidStr(), "Removed ${investigation.getName(staff)} from the investigation")
                 RoleManageMenu(investigation.id, clicker).open(clicker)
             }.open(clicker)

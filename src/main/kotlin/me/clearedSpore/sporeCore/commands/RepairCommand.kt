@@ -11,6 +11,7 @@ import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.command.CommandSender
@@ -33,7 +34,7 @@ class RepairCommand : SporeCommand() {
         val item = sender.inventory.itemInMainHand
 
         if (item.type.isAir) {
-            sender.sendErrorMessage("You cannot repair air.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You cannot repair air.")
             return
         } else {
             item.durability = 0

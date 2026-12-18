@@ -8,9 +8,11 @@ import co.aikar.commands.annotation.Name
 import co.aikar.commands.annotation.Private
 import co.aikar.commands.annotation.Subcommand
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes.player
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.ChatInputService
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuidStr
 import me.clearedSpore.sporeCore.features.investigation.IGService
 import me.clearedSpore.sporeCore.features.investigation.IGService.igCollection
@@ -46,12 +48,12 @@ class InvestigationCommand : SporeCommand() {
     ) {
 
         if (igCollection.find(where("name").eq(name)).firstOrNull() != null) {
-            player.sendErrorMessage("An investigation with that name already exists.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "An investigation with that name already exists.")
             return
         }
 
 
-        player.sendSuccessMessage("Please provide the description of the investigation in chat.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fPlease provide the description of the investigation in chat.")
         ChatInputService.begin(player, true) { input ->
             service.startInvestigation(player, name, input, priority)
         }
@@ -62,7 +64,7 @@ class InvestigationCommand : SporeCommand() {
     @Permission(Perm.INVESTIGATION_ADMIN)
     fun onAddPunishment(sender: Player, @Argument("ID") investigationID: String, @Argument("punishmentID") id: String) {
         IGService.addPunishment(sender, investigationID, id).let {
-            sender.sendSuccessMessage("Added the investigation punishment")
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded the investigation punishment")
         }
     }
 
@@ -71,7 +73,7 @@ class InvestigationCommand : SporeCommand() {
     @Permission(Perm.INVESTIGATION_ADMIN)
     fun onAddReport(sender: Player, @Argument("ID") investigationID: String, @Argument("reportID") id: String) {
         IGService.addReport(investigationID, sender.uuidStr(), id).let {
-            sender.sendSuccessMessage("Added the investigation report")
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded the investigation report")
         }
     }
 
@@ -81,7 +83,7 @@ class InvestigationCommand : SporeCommand() {
     fun onAddNote(sender: Player, @Argument("ID") investigationID: String, @Argument("text") name: String) {
         ChatInputService.begin(sender) { input ->
             IGService.addNote(investigationID, name, input, sender).let {
-                sender.sendSuccessMessage("Added the investigation note")
+                sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded the investigation note")
             }
         }
     }
@@ -92,7 +94,7 @@ class InvestigationCommand : SporeCommand() {
     fun onAddSuspect(sender: Player, @Argument("ID") investigationID: String, @Argument("suspect", suggestions = "players") name: String) {
         ChatInputService.begin(sender) { input ->
             IGService.addSuspect(investigationID, name, input, sender.name).let {
-                sender.sendSuccessMessage("Added the suspect successfully")
+                sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded the suspect successfully")
             }
         }
     }

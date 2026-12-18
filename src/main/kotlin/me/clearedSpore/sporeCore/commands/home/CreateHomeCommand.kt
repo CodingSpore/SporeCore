@@ -5,8 +5,10 @@ import co.aikar.commands.annotation.CommandAlias
 import co.aikar.commands.annotation.Default
 import co.aikar.commands.annotation.Dependency
 import co.aikar.commands.annotation.Syntax
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.features.homes.HomeService
 import me.clearedSpore.sporeCore.user.UserManager
@@ -32,17 +34,17 @@ class CreateHomeCommand() : SporeCommand() {
         val permission = "sporecore.home.$homeCount"
 
         if (!player.hasPermission(permission)) {
-            player.sendErrorMessage("You do not have permission to create home #$homeCount.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You do not have permission to create home #$homeCount.")
             return
         }
 
         val existingHome = homeService.getAllHomes(user).find { it.name.equals(name, ignoreCase = true) }
         if (existingHome != null) {
-            player.sendErrorMessage("You already have a home with that name!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You already have a home with that name!")
             return
         }
 
         homeService.createHome(user, name, player.location)
-        player.sendSuccessMessage("Created home '$name'.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fCreated home '$name'.")
     }
 }

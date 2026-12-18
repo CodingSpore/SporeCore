@@ -39,12 +39,12 @@ class UserManageCommand : SporeCommand() {
             user.isIPBanExempt = false
             sender.sendMessage("You have un-exempted ${target.name} from IP Bans!".blue())
             user.save(silent = SporeCore.instance.coreConfig.general.debug)
-            Logger.log(suffix, sender, Perm.LOG, "un-exempted ${target.name} from IP Bans", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "un-exempted ${target.name} from IP Bans", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         } else {
             user.isIPBanExempt = true
             sender.sendMessage("You have exempted ${target.name} from IP Bans!".blue())
             user.save(silent = SporeCore.instance.coreConfig.general.debug)
-            Logger.log(suffix, sender, Perm.LOG, "exempted ${target.name} from IP Bans", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "exempted ${target.name} from IP Bans", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         }
     }
 }

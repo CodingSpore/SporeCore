@@ -39,10 +39,10 @@ class TpAllCommand : SporeCommand() {
             player.teleportAsync(sender.location)
         }
 
-        Logger.log(suffix, sender, Perm.LOG, "teleported $amount players themself", true)
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported $amount players themself", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         if (SporeCore.instance.coreConfig.logs.teleports) {
             LogsService.addLog(sender.uuidStr(), "Teleported $amount players to them", LogType.TELEPORT)
         }
-        sender.sendSuccessMessage("Teleported everyone to you.")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported everyone to you.")
     }
 }

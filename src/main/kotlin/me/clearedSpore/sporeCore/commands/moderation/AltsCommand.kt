@@ -37,7 +37,7 @@ class AltsCommand : SporeCommand() {
         val targetUser = UserManager.get(target)
 
         if (targetUser == null) {
-            sender.sendMessage("Could not find user     $targetName.".red())
+            sender.sendMessage("Could not find user $targetName.".red())
             return
         }
 

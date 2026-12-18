@@ -82,7 +82,14 @@ class ConfirmRollbackItem(
             clicker.sendMessage(
                 "Rolled back $rollbackCount punishments from ${staff.name} in the last $timeArg (took ${end - start}ms).".blue()
             )
-            Logger.log(suffix, clicker, Perm.ADMIN_LOG, "rolled back punishments made by ${staff.name}", true)
+            Logger.log(
+                SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(),
+                suffix,
+                clicker,
+                Perm.ADMIN_LOG,
+                "rolled back punishments made by ${staff.name}",
+                SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
+            )
             val config = SporeCore.instance.coreConfig.discord
             val webhook = Webhook(config.staffRollback)
             if (config.staffRollbackPing.isNullOrBlank()) {

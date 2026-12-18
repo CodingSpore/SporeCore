@@ -6,6 +6,7 @@ import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Material
 import org.bukkit.attribute.Attribute
@@ -25,7 +26,7 @@ class EditItemCommand : SporeCommand() {
     private fun getItemMeta(player: Player): ItemMeta? {
         val item = player.inventory.itemInMainHand
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return null
         }
         return item.itemMeta
@@ -42,7 +43,7 @@ class EditItemCommand : SporeCommand() {
 
         meta.setDisplayName(name.translate())
         item.itemMeta = meta
-        player.sendSuccessMessage("Changed the item name to '${name.translate()}'")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fChanged the item name to '${name.translate()}'")
     }
 
 
@@ -59,7 +60,7 @@ class EditItemCommand : SporeCommand() {
         meta.addEnchant(enchant, level, true)
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Successfully added ${enchant.key.key.lowercase()} level $level to your item.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully added ${enchant.key.key.lowercase()} level $level to your item.")
     }
 
 
@@ -74,7 +75,7 @@ class EditItemCommand : SporeCommand() {
         meta.lore = lore
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Added lore line: '${text.translate()}'")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded lore line: '${text.translate()}'")
     }
 
     @Command("edititem lore set <line> <text>")
@@ -85,14 +86,14 @@ class EditItemCommand : SporeCommand() {
 
         val lore = meta.lore?.toMutableList() ?: mutableListOf()
         if (line < 1 || line > lore.size) {
-            player.sendErrorMessage("Invalid line number!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid line number!")
             return
         }
         lore[line - 1] = text.translate()
         meta.lore = lore
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Set lore line $line to '${text.translate()}'")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet lore line $line to '${text.translate()}'")
     }
 
     @Command("edititem lore remove <line>")
@@ -103,14 +104,14 @@ class EditItemCommand : SporeCommand() {
 
         val lore = meta.lore?.toMutableList() ?: mutableListOf()
         if (line < 1 || line > lore.size) {
-            player.sendErrorMessage("Invalid line number!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid line number!")
             return
         }
         val removed = lore.removeAt(line - 1)
         meta.lore = lore
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Removed lore line: '$removed'")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fRemoved lore line: '$removed'")
     }
 
 
@@ -131,7 +132,7 @@ class EditItemCommand : SporeCommand() {
         )
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Added $amount to attribute ${attribute.name.lowercase()}")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded $amount to attribute ${attribute.name.lowercase()}")
     }
 
     @Subcommand("attribute remove")
@@ -142,11 +143,11 @@ class EditItemCommand : SporeCommand() {
         val meta = getItemMeta(player) ?: return
 
         val modifiers = meta.getAttributeModifiers(attribute)
-            ?: return player.sendErrorMessage("No modifiers for ${attribute.name.lowercase()} found")
+            ?: return player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No modifiers for ${attribute.name.lowercase()} found")
         modifiers.forEach { meta.removeAttributeModifier(attribute, it) }
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Removed all modifiers for attribute ${attribute.name.lowercase()}")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fRemoved all modifiers for attribute ${attribute.name.lowercase()}")
     }
 
 
@@ -160,7 +161,7 @@ class EditItemCommand : SporeCommand() {
         meta.isUnbreakable = value
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Set unbreakable: $value")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet unbreakable: $value")
     }
 
     @Subcommand("glow")
@@ -177,16 +178,16 @@ class EditItemCommand : SporeCommand() {
         }
         item.itemMeta = meta
 
-        player.sendSuccessMessage("Set glowing: $value")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet glowing: $value")
     }
 
     @Subcommand("amount")
     @Syntax("<amount>")
     fun onAmount(player: Player, amount: Int) {
         val item = getItem(player)
-        if (amount < 1) return player.sendErrorMessage("Amount must be at least 1")
+        if (amount < 1) return player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Amount must be at least 1")
         item.amount = amount
-        player.sendSuccessMessage("Set item amount to $amount")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet item amount to $amount")
     }
 
     @Subcommand("durability")
@@ -194,10 +195,10 @@ class EditItemCommand : SporeCommand() {
     fun onDurability(player: Player, damage: Int) {
         val item = getItem(player)
         val meta =
-            getItemMeta(player) as? Damageable ?: return player.sendErrorMessage("This item cannot have durability")
+            getItemMeta(player) as? Damageable ?: return player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "This item cannot have durability")
         meta.damage = damage
         item.itemMeta = meta
-        player.sendSuccessMessage("Set item durability to $damage")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet item durability to $damage")
     }
 
     @Subcommand("type")
@@ -206,7 +207,7 @@ class EditItemCommand : SporeCommand() {
     fun onType(player: Player, material: Material) {
         val item = getItem(player)
         item.type = material
-        player.sendSuccessMessage("Changed item type to ${material.name.lowercase()}")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fChanged item type to ${material.name.lowercase()}")
     }
 
     @Subcommand("flag add")
@@ -216,7 +217,7 @@ class EditItemCommand : SporeCommand() {
         val meta = getItemMeta(player) ?: return
         meta.addItemFlags(flag)
         getItem(player).itemMeta = meta
-        player.sendSuccessMessage("Added item flag ${flag.name.lowercase()}")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fAdded item flag ${flag.name.lowercase()}")
     }
 
     @Subcommand("flag remove")
@@ -226,7 +227,7 @@ class EditItemCommand : SporeCommand() {
         val meta = getItemMeta(player) ?: return
         meta.removeItemFlags(flag)
         getItem(player).itemMeta = meta
-        player.sendSuccessMessage("Removed item flag ${flag.name.lowercase()}")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fRemoved item flag ${flag.name.lowercase()}")
     }
 
     @Subcommand("modeldata")
@@ -235,6 +236,6 @@ class EditItemCommand : SporeCommand() {
         val meta = getItemMeta(player) ?: return
         meta.setCustomModelData(data)
         getItem(player).itemMeta = meta
-        player.sendSuccessMessage("Set custom model data to $data")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet custom model data to $data")
     }
 }

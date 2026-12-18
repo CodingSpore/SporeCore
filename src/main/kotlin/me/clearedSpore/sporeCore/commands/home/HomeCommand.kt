@@ -2,8 +2,10 @@ package me.clearedSpore.sporeCore.commands.home
 
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.features.homes.HomeService
 import me.clearedSpore.sporeCore.menu.homes.HomesMenu
@@ -35,7 +37,7 @@ class HomeCommand() : SporeCommand() {
         }
 
         if (homeArg.equals("delete", ignoreCase = true)) {
-            player.sendErrorMessage("Usage: /home delete <name>")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Usage: /home delete <name>")
             return
         }
 
@@ -44,12 +46,12 @@ class HomeCommand() : SporeCommand() {
         } ?: homeService.getHome(user, homeArg)
 
         if (home == null) {
-            player.sendErrorMessage("Home '$homeArg' not found.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Home '$homeArg' not found.")
             return
         }
 
         player.awaitTeleport(home.location)
-        player.sendSuccessMessage("Teleported to home '${home.name}'.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported to home '${home.name}'.")
     }
 
     @Subcommand("delete")
@@ -64,13 +66,13 @@ class HomeCommand() : SporeCommand() {
         val home = user.homes.find { input -> input.name.equals(name) }
 
         if (home == null) {
-            player.sendErrorMessage("That home does not exist!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That home does not exist!")
             return
         }
 
         ConfirmMenu(player) {
             homeService.deleteHome(user, name)
-            player.sendSuccessMessage("Deleted home '$name'.")
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fDeleted home '$name'.")
         }.open(player)
     }
 
@@ -102,11 +104,11 @@ class HomeCommand() : SporeCommand() {
         val home = user.homes.find { input -> input.name.equals(name) }
 
         if (home == null) {
-            sender.sendErrorMessage("That home does not exist!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That home does not exist!")
             return
         }
 
         homeService.deleteHome(user, homeName)
-        sender.sendSuccessMessage("Deleted home '$homeName' for ${offlinePlayer.name ?: targetName}.")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fDeleted home '$homeName' for ${offlinePlayer.name ?: targetName}.")
     }
 }

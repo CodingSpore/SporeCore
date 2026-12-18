@@ -48,13 +48,13 @@ class PrivateMessageCommand : SporeCommand() {
         var targetSuffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
 
         if (Cooldown.isOnCooldown("msg_cooldown", player.uniqueId)) {
-            player.sendErrorMessage("Please wait before doing that again")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Please wait before doing that again")
             return
         }
 
 
         if (!target.isOnline) {
-            player.sendErrorMessage("That player is not online!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player is not online!")
             return
         }
 
@@ -66,7 +66,7 @@ class PrivateMessageCommand : SporeCommand() {
         }
 
         if (!user.getSettingOrDefault(PrivateMessagesSetting()) && !player.hasPermission(Perm.PM_BYPASS)) {
-            player.sendErrorMessage("That player has private messages disabled!".red())
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player has private messages disabled!".red())
             return
         }
 

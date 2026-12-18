@@ -7,6 +7,7 @@ import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.World
@@ -26,8 +27,8 @@ class WorldCommand : SporeCommand() {
         val suffix = chatService?.getPlayerSuffix(player)?.legacyToMiniMessage() ?: ""
 
         player.teleportAsync(worldSpawn)
-        player.sendSuccessMessage("Successfully teleported to $worldName world!")
-        Logger.log(suffix, player, Perm.MODE_ALLOW, "has teleported to the '$worldName' world", false)
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully teleported to $worldName world!")
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.MODE_ALLOW, "has teleported to the '$worldName' world", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
 
     }
 }

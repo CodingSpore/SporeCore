@@ -12,6 +12,7 @@ import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.util.Perm
 import net.kyori.adventure.sound.Sound
@@ -37,40 +38,41 @@ class CreativeCommand : SporeCommand() {
             sender.gameMode = GameMode.CREATIVE
             sender.sendMessage("Your gamemode has been updated to Creative".blue())
             Logger.log(
+                SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(),
                 suffix,
                 sender,
                 Perm.LOG,
                 "&rchanged their gamemode to Creative",
-                false
+                SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
             )
             return
         }
 
         if (!sender.hasPermission(Perm.GAMEMODE_OTHERS)) {
-            sender.sendErrorMessage("You don't have permission to set the gamemodes of others")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to set the gamemodes of others")
             return
         }
 
         val players = targets.values()
 
         if (players.isEmpty()) {
-            sender.sendErrorMessage("No players matched that selector.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No players matched that selector.")
             return
         }
 
         players.forEach { target ->
             target.gameMode = GameMode.CREATIVE
-            val targetSuffix = chatService?.getPlayerSuffix(target)?.translate() ?: ""
+            val targetSuffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
             if (targets.values().size == 1) {
-                Logger.log(suffix, sender, Perm.LOG, "changed $targetSuffix${target.name}&r&f’s gamemode to Creative", false)
-                sender.sendMessage("You updated ".blue() + targetSuffix + target.name + "’s gamemode to Creative.".blue())
+                Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "changed $targetSuffix${target.name}&r&f’s gamemode to Creative", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
+                sender.sendMessage("You updated ".blue() + targetSuffix.translate() + target.name + "’s gamemode to Creative.".blue())
                 target.player?.sendMessage("Your gamemode has been updated to Creative".blue())
                 return
             } else {
                 target.player?.sendMessage("Your gamemode has been updated to Creative".blue())
             }
         }
-        Logger.log(suffix, sender, Perm.LOG, "changed everyone’s gamemode to Creative", false)
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "changed everyone’s gamemode to Creative", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         sender.sendMessage("You updated everyone’s gamemode to Creative.".blue())
     }
 }

@@ -5,12 +5,14 @@ import me.clearedSpore.sporeAPI.util.CC.gold
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.green
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeCore.features.reports.ReportService
 import me.clearedSpore.sporeCore.features.reports.`object`.Report
 import me.clearedSpore.sporeCore.features.reports.`object`.ReportAction
 import me.clearedSpore.sporeCore.features.reports.`object`.ReportStatus
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
@@ -50,13 +52,13 @@ class ResolveItem(
         val newReport = newReportDoc?.let { Report.fromDocument(it) }
 
         if (newReport == null) {
-            clicker.sendErrorMessage("This report no longer exists!")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "This report no longer exists!")
             clicker.closeInventory()
             return
         }
 
         if (newReport.status == ReportStatus.COMPLETED) {
-            clicker.sendErrorMessage("That report has already been finished!")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That report has already been finished!")
             clicker.closeInventory()
             return
         }

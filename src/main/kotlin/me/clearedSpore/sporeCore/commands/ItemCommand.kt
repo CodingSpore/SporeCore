@@ -8,6 +8,7 @@ import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.eco.EconomyService.parseAmount
 import me.clearedSpore.sporeCore.util.Perm
@@ -19,6 +20,7 @@ import org.checkerframework.checker.units.qual.m
 import org.incendo.cloud.annotation.specifier.Range
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
 import org.incendo.cloud.bukkit.data.MultiplePlayerSelector
 
 @CommandAlias("i|item|give")
@@ -53,7 +55,7 @@ class ItemCommand : SporeCommand() {
         val players = players.values()
 
         if (players.isEmpty()) {
-            sender.sendErrorMessage("No players matched that selector.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No players matched that selector.")
             return
         }
 

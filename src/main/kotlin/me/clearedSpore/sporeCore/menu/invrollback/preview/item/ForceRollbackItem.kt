@@ -5,6 +5,7 @@ import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
@@ -41,7 +42,7 @@ class ForceRollbackItem(
 
     override fun onClickEvent(clicker: Player, clickType: ClickType) {
         if (!target.isOnline) {
-            clicker.sendErrorMessage("Player must be online to override!")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Player must be online to override!")
             return
         }
 
@@ -84,7 +85,7 @@ class ForceRollbackItem(
                             InventoryManager.removeInventory(data.id)
                         }
 
-                        clicker.sendSuccessMessage("Restored ${target.name}'s inventory!")
+                        clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fRestored ${target.name}'s inventory!")
                     } catch (e: Exception) {
                         Logger.error("Failed to send discord message!")
                         e.printStackTrace()

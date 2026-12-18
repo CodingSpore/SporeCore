@@ -10,6 +10,7 @@ import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.warp.WarpService
 import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
@@ -41,12 +42,12 @@ class WarpCommand : SporeCommand() {
         val warp = warps.find { it.name.equals(name, ignoreCase = true) }
 
         if (warp == null) {
-            player.sendErrorMessage("There was no warp found with that name!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "There was no warp found with that name!")
             return
         }
 
         if (warp.permission != null && !player.hasPermission(warp.permission)) {
-            player.sendErrorMessage("You don't have permission to use this warp!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to use this warp!")
             return
         }
 
@@ -64,20 +65,20 @@ class WarpCommand : SporeCommand() {
         val permission = permission
 
         if (warp != null) {
-            player.sendErrorMessage("There is already a warp with that name!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "There is already a warp with that name!")
             return
         }
 
         if (permission.isNullOrEmpty()) {
             warpService.createWarp(name, location, null)
-            player.sendSuccessMessage("You have successfully created a new warp called '$name'")
-            Logger.log(suffix, player, Perm.LOG, "created a new warp called '$name'", false)
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fYou have successfully created a new warp called '$name'")
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "created a new warp called '$name'", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             return
         }
 
         warpService.createWarp(name, location, permission)
-        player.sendSuccessMessage("You have successfully created a new warp called '$name'")
-        Logger.log(suffix, player, Perm.LOG, "created a new warp called '$name'", false)
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fYou have successfully created a new warp called '$name'")
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "created a new warp called '$name'", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
     }
 
 
@@ -93,13 +94,13 @@ class WarpCommand : SporeCommand() {
         if (warp != null) {
             ConfirmMenu(player) {
                 warpService.deleteWarp(name)
-                player.sendSuccessMessage("Warp '$name' has been deleted.")
+                player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fWarp '$name' has been deleted.")
             }.open(player)
         } else {
-            player.sendErrorMessage("No warp found with the name '$name'.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No warp found with the name '$name'.")
         }
 
-        Logger.log(suffix, player, Perm.LOG, "deleted a warp called '$name'", false)
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "deleted a warp called '$name'", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
     }
 
     @Command("warp setpermission <warp> <permission>")
@@ -114,17 +115,17 @@ class WarpCommand : SporeCommand() {
         val warp = warps.find { it.name.equals(name, ignoreCase = true) }
 
         if (warp == null) {
-            player.sendErrorMessage("No warp found with the name '$name'.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No warp found with the name '$name'.")
             return
         }
 
         if (permission.isNullOrBlank()) {
-            player.sendErrorMessage("You must specify a permission to set.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must specify a permission to set.")
             return
         }
 
         warpService.setPermission(name, permission)
-        player.sendSuccessMessage("Set permission for warp '$name' to '$permission'.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet permission for warp '$name' to '$permission'.")
     }
 
     @Command("warp setdisplayitem <warp> [displayitem]")
@@ -137,7 +138,7 @@ class WarpCommand : SporeCommand() {
         val warp = warpService.getAllWarps().find { it.name.equals(name, ignoreCase = true) }
 
         if (warp == null) {
-            player.sendErrorMessage("No kit found with the name '$name'.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No kit found with the name '$name'.")
             return
         }
 
@@ -145,20 +146,20 @@ class WarpCommand : SporeCommand() {
             try {
                 Material.valueOf(materialStr.uppercase())
             } catch (e: IllegalArgumentException) {
-                player.sendErrorMessage("Invalid material: '$materialStr'.")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid material: '$materialStr'.")
                 return
             }
         } else {
             val itemInHand = player.inventory.itemInMainHand
             if (itemInHand == null || itemInHand.type.isAir) {
-                player.sendErrorMessage("You must either specify a material or hold an item in your hand.")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must either specify a material or hold an item in your hand.")
                 return
             }
             itemInHand.type
         }
 
         warpService.setDisplayItem(name, material)
-        player.sendSuccessMessage("Set display item for warp '$name' to ${material.name.lowercase()}.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet display item for warp '$name' to ${material.name.lowercase()}.")
     }
 
     @Command("warp reload")

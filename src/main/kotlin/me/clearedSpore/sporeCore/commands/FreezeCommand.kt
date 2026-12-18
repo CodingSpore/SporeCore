@@ -42,7 +42,7 @@ class FreezeCommand : SporeCommand() {
         if (target.hasMetadata("frozen")) {
             target.removeMetadata("frozen", SporeCore.instance)
 
-            Logger.log(suffix, sender, Perm.LOG, "unfrozen $targetSuffix${target.name}", true)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "unfrozen $targetSuffix${target.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             if (shouldLog) {
                 LogsService.addLog(sender.uuidStr(), "Unfroze ${target.name}", LogType.FREEZE)
                 LogsService.addLog(target.uuidStr(), "Unfrozen by ${sender.name}", LogType.FREEZE)
@@ -57,7 +57,7 @@ class FreezeCommand : SporeCommand() {
         } else {
             target.setMetadata("frozen", FixedMetadataValue(SporeCore.instance, true))
 
-            Logger.log(suffix, sender, Perm.LOG, "froze $targetSuffix${target.name}", true)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "froze $targetSuffix${target.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             if (shouldLog) {
                 LogsService.addLog(sender.uuidStr(), "Froze ${target.name}", LogType.FREEZE)
                 LogsService.addLog(target.uuidStr(), "Frozen by ${sender.name}", LogType.FREEZE)
@@ -89,7 +89,7 @@ class FreezeCommand : SporeCommand() {
 
         if (!state) {
             target.removeMetadata("frozen", SporeCore.instance)
-            Logger.log(suffix, sender, Perm.LOG, "unfrozen ${target.name}", true)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "unfrozen ${target.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             if (shouldLog) {
                 LogsService.addLog(sender.uuidStr(), "Unfroze ${target.name}", LogType.FREEZE)
                 LogsService.addLog(target.uuidStr(), "Unfrozen by ${sender.name}", LogType.FREEZE)
@@ -103,7 +103,7 @@ class FreezeCommand : SporeCommand() {
             target.sendMessage("")
         } else {
             target.setMetadata("frozen", FixedMetadataValue(SporeCore.instance, true))
-            Logger.log(suffix, sender, Perm.LOG, "froze ${target.name}", true)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "froze ${target.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
 
             if (shouldLog) {
                 LogsService.addLog(sender.uuidStr(), "Froze ${target.name}", LogType.FREEZE)

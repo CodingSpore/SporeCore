@@ -17,8 +17,6 @@ import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
 import org.incendo.cloud.annotations.Permission
 
-@CommandAlias("inventorymanager|invmanager|invm")
-@CommandPermission(Perm.ADMIN)
 @RegisterCommand
 class InventoryManagerCommand : SporeCommand() {
 
@@ -73,7 +71,7 @@ class InventoryManagerCommand : SporeCommand() {
     }
 
     @Command("invmanager clearall [confirm]")
-    @CommandPermission(Perm.INV_ADMIN)
+    @Permission(Perm.INV_ADMIN)
     fun onClearAll(sender: CommandSender, @Argument("confirm") confirm: String?) {
         val inventories = InventoryManager.inventoryCollection
 

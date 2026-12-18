@@ -6,6 +6,8 @@ import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
+import me.clearedSpore.sporeAPI.util.CC.translate
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Bukkit
 import org.bukkit.Location
@@ -36,13 +38,13 @@ class TpCoordsCommand : SporeCommand() {
         val z = parseCoordinate(base.z, arg3)?.let { String.format("%.1f", it).toDouble() }
 
         if (x == null || y == null || z == null) {
-            executor.sendErrorMessage("Invalid coordinates.")
+            executor.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid coordinates.")
             return
         }
 
 
         executor.teleportAsync(Location(executor.world, x, y, z))
-        executor.sendSuccessMessage("Teleported ${executor.name} to &f$x $y $z".blue())
+        executor.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported ${executor.name} to &f$x $y $z".blue())
     }
 
     private fun parseCoordinate(base: Double, input: String): Double? {

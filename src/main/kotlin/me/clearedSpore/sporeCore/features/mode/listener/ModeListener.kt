@@ -1,6 +1,7 @@
 package me.clearedSpore.sporeCore.features.mode.listener
 
 import me.clearedSpore.sporeAPI.util.CC.gray
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.mode.`object`.Mode
@@ -96,7 +97,7 @@ class ModeListener(private val modeProvider: (Player) -> Mode?) : Listener {
 
         if (blocked.any { command.startsWith(it.lowercase()) }) {
             event.isCancelled = true
-            player.sendErrorMessage("You cannot use this command in your current mode!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You cannot use this command in your current mode!")
         }
     }
 

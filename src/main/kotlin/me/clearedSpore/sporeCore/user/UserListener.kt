@@ -171,14 +171,14 @@ class UserListener : Listener {
         val autoStaff = user.getSettingOrDefault(StaffmodeOnJoinSetting())
 
         if (autoStaff && player.hasPermission(Perm.MODE_ALLOW)) {
-            Logger.log(suffix, player, Perm.LOG, "&rjoined the game silently", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "&rjoined the game silently", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             event.joinMessage(null)
         } else if (!autoStaff && VanishService.vanishedPlayers.contains(player.uniqueId)) {
-            Logger.log(suffix, player, Perm.LOG, "&rjoined the game silently", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "&rjoined the game silently", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             player.sendMessage("You were automatically put into vanish as you last logged off in vanish".blue().bold())
             event.joinMessage(null)
         } else if (!autoStaff && player.hasPermission(Perm.MODE_ALLOW)) {
-            Logger.log(suffix, player, Perm.LOG, "&rjoined the server", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "&rjoined the server", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         }
 
         if (!user.hasJoinedBefore) {
@@ -285,7 +285,7 @@ class UserListener : Listener {
                 !user.getSettingOrDefault(TryLogSetting())
             ) {
                 Tasks.runLaterAsync(100) {
-                    player.sendErrorMessage("&lREMINDER: &r&#F50000You have some important staff settings disabled. If you wish to start receiving them again, use /settings!".legacyToMiniMessage())
+                    player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&lREMINDER: &r&#F50000You have some important staff settings disabled. If you wish to start receiving them again, use /settings!".legacyToMiniMessage())
                 }
 
             }
@@ -411,18 +411,18 @@ class UserListener : Listener {
         } ?: System.currentTimeMillis()
 
         if (features.modes && ModeService.isInMode(player)) {
-            Logger.log(suffix, player, Perm.LOG, "&rleft the game silently", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "&rleft the game silently", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             event.quitMessage = null
             wasVanished = true
             ModeService.toggleMode(player, playerIssued = false)
             VanishService.unVanish(player.uniqueId, playerIssued = false)
             player.isSleepingIgnored = false
         } else if (features.vanish && VanishService.vanishedPlayers.contains(player.uniqueId)) {
-            Logger.log(suffix, player, Perm.LOG, "&rleft the game silently", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "&rleft the game silently", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             wasVanished = true
             player.isSleepingIgnored = false
         } else if (player.hasPermission(Perm.MODE_ALLOW)) {
-            Logger.log(suffix, player, Perm.LOG, "&rleft the server", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, player, Perm.LOG, "&rleft the server", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         }
 
 

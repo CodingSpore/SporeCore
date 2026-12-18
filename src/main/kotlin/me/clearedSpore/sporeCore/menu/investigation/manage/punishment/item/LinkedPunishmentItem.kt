@@ -4,6 +4,7 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.ChatInputService
 import me.clearedSpore.sporeAPI.util.Message
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
@@ -59,7 +60,7 @@ class LinkedPunishmentItem(
           ConfirmMenu(clicker,{
               IGService.removePunishment(clicker, investigation.id, punishment.id)
               ManageIGMenu(investigation.id, clicker).open(viewer)
-              clicker.sendSuccessMessage("Successfully removed linked punishment")
+              clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully removed linked punishment")
           })
       }
     }

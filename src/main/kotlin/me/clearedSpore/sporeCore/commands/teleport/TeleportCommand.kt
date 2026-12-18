@@ -52,17 +52,17 @@ class TeleportCommand : SporeCommand() {
 
         if (target?.isOnline == true) {
             if (!sender.hasPermission(Perm.TELEPORT_OTHERS)) {
-                sender.sendErrorMessage("You don't have permission to teleport other players")
+                sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to teleport other players")
                 return
             }
 
             Bukkit.getPlayer(player.uniqueId)?.teleportAsync(target.location)
-            Logger.log(
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), 
                 suffix,
                 sender,
                 Perm.LOG,
                 "teleported $target1Suffix${player.name}&r to $target2Suffix${target.name}",
-                false
+                SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
             )
             sender.sendMessage("Teleported $target1Suffix${player.name}&r to $target2Suffix${target.name}&r&cb.".blue())
             if (shouldLog) {
@@ -76,7 +76,7 @@ class TeleportCommand : SporeCommand() {
         }
 
         sender.teleportAsync(player.location)
-        Logger.log(suffix, sender, Perm.LOG, "teleported to ${target1Suffix}${player.name}", false)
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported to ${target1Suffix}${player.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         sender.sendMessage("Teleported to $target1Suffix${player.name}&r&cb.".blue())
         if (shouldLog) {
             LogsService.addLog(sender.uuidStr(), "Teleported to ${player.name}", LogType.TELEPORT)
@@ -106,13 +106,13 @@ class TeleportCommand : SporeCommand() {
         when {
             arg2 == null && firstTargets.isNotEmpty() -> {
                 if (playerSender == null) {
-                    sender.sendErrorMessage("Console must specify a target player.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Console must specify a target player.")
                     return
                 }
                 val target = firstTargets.first()
                 val firstSuffix = chatService?.getPlayerSuffix(firstTargets.first())?.legacyToMiniMessage() ?: ""
                 playerSender.teleportAsync(target.location)
-                Logger.log(suffix, sender, Perm.LOG, "teleported to $firstSuffix${target.name}", false)
+                Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported to $firstSuffix${target.name}", false)
                 sender.sendMessage("Teleported to $firstSuffix${target.name}&r&cb.".blue())
                 if (shouldLog) {
                     LogsService.addLog(sender.uuidStr(), "Teleported to $firstSuffix${target.name}", LogType.TELEPORT)
@@ -124,18 +124,18 @@ class TeleportCommand : SporeCommand() {
                 val secondSuffix = chatService?.getPlayerSuffix(Bukkit.getPlayerExact(arg2))?.legacyToMiniMessage() ?: ""
                 val firstSuffix = chatService?.getPlayerSuffix(firstTargets.first())?.legacyToMiniMessage() ?: ""
                 if (secondTarget == null) {
-                    sender.sendErrorMessage("The target player '${arg2}' is not online.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "The target player '${arg2}' is not online.")
                     return
                 }
 
                 if (!sender.hasPermission(Perm.TELEPORT_OTHERS) && playerSender !in firstTargets) {
-                    sender.sendErrorMessage("You don't have permission to teleport others!")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to teleport others!")
                     return
                 }
 
                 firstTargets.forEach { it.teleportAsync(secondTarget.location) }
                 firstTargets.forEach {
-                    Logger.log(suffix, sender, Perm.LOG, "teleported $firstSuffix${it.name}&r to $secondSuffix${secondTarget.name}", false)
+                    Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported $firstSuffix${it.name}&r to $secondSuffix${secondTarget.name}", false)
                     sender.sendMessage("Teleported $firstSuffix${it.name}&r to $secondSuffix${secondTarget.name}&r&cb.".blue())
                     if (shouldLog) {
                         LogsService.addLog(
@@ -149,22 +149,22 @@ class TeleportCommand : SporeCommand() {
 
             arg2 != null && arg3 != null && arg4 == null -> {
                 if (playerSender == null) {
-                    sender.sendErrorMessage("Console must specify a player for coordinate teleport.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Console must specify a player for coordinate teleport.")
                     return
                 }
                 if (!sender.hasPermission(Perm.TELEPORT_CORDS)) {
-                    sender.sendErrorMessage("You don't have permission to use coordinate teleport.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to use coordinate teleport.")
                     return
                 }
 
                 val loc = parseCoordinates(playerSender.location, arg1, arg2, arg3)
                 if (loc == null) {
-                    sender.sendErrorMessage("Invalid coordinates.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid coordinates.")
                     return
                 }
 
                 playerSender.teleportAsync(loc)
-                Logger.log(
+                Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), 
                     suffix,
                     sender,
                     Perm.LOG,
@@ -186,29 +186,29 @@ class TeleportCommand : SporeCommand() {
 
             arg2 != null && arg3 != null && arg4 != null -> {
                 if (!sender.hasPermission(Perm.TELEPORT_CORDS)) {
-                    sender.sendErrorMessage("You don't have permission to teleport players to coordinates!")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to teleport players to coordinates!")
                     return
                 }
                 if (firstTargets.isEmpty() && playerSender == null) {
-                    sender.sendErrorMessage("No valid players to teleport.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No valid players to teleport.")
                     return
                 }
 
                 if (firstTargets.isEmpty()) {
-                    sender.sendErrorMessage("That player is not online.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player is not online.")
                     return
                 }
 
                 val loc = parseCoordinates(firstTargets.first().location, arg2, arg3, arg4)
                 if (loc == null) {
-                    sender.sendErrorMessage("Invalid coordinates.")
+                    sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid coordinates.")
                     return
                 }
 
                 firstTargets.forEach { target ->
                     target.teleportAsync(loc)
                     val targetSuffixes = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
-                    Logger.log(
+                    Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), 
                         suffix,
                         sender,
                         Perm.LOG,
@@ -228,7 +228,7 @@ class TeleportCommand : SporeCommand() {
                 }
             }
 
-            else -> sender.sendErrorMessage(
+            else -> sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), 
                 "Invalid usage: /tp <player> | /tp <player1> <player2> | /tp <x> <y> <z> | /tp <player(s)> <x> <y> <z>"
             )
         }

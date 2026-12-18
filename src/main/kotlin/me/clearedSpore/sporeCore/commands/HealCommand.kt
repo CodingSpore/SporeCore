@@ -12,6 +12,7 @@ import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.command.CommandSender
@@ -37,21 +38,21 @@ class HealCommand : SporeCommand() {
 
         if (targets == null) {
             check(sender is Player) { Logger.error("You must specify a target.") }
-            sender.sendSuccessMessage("You have been healed!")
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fYou have been healed!")
             sender.health = sender.maxHealth
             sender.foodLevel = 20 ; sender.saturation = 20f
             return
         }
 
         if (!sender.hasPermission(Perm.HEAL_OTHERS)) {
-            sender.sendErrorMessage("You don't have permission to heal other players")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to heal other players")
             return
         }
 
         val players = targets.values()
 
         if (players.isEmpty()) {
-            sender.sendErrorMessage("No players matched that selector.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No players matched that selector.")
             return
         }
 
@@ -66,10 +67,10 @@ class HealCommand : SporeCommand() {
             val name = players.first()?.name ?: players.first().type.name.lowercase()
             val targetSuffix = chatService?.getPlayerSuffix(players.first())?.translate()
             sender.sendMessage("You healed $targetSuffix$name&r&#1D91FF.".blue())
-            Logger.log(suffix, sender, Perm.LOG, "healed $targetSuffix$name", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "healed $targetSuffix$name", false)
         } else {
             sender.sendMessage("You healed $count entities.".blue())
-            Logger.log(suffix, sender, Perm.LOG, "healed $count entities", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "healed $count entities", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         }
 
 

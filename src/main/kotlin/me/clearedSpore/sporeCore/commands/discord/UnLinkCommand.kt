@@ -5,6 +5,7 @@ import co.aikar.commands.annotation.CommandAlias
 import co.aikar.commands.annotation.CommandPermission
 import co.aikar.commands.annotation.Default
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Confirmation
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
@@ -41,7 +42,7 @@ class UnLinkCommand : SporeCommand() {
             DiscordLinks.unlink(discordId)
             user.discordID = null
             UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
-            player.sendSuccessMessage("Successfully unlinked your account!")
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully unlinked your account!")
             Confirmation.removePlayer(player.uniqueId)
         } else {
             Confirmation.addPlayer(player.uniqueId)

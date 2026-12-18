@@ -4,6 +4,7 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.green
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.ChatInputService
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeCore.SporeCore
@@ -46,8 +47,8 @@ class EvidenceItem(
             ChatInputService.begin(clicker) { input ->
 
                 if(!input.startsWith("https://")){
-                    clicker.sendErrorMessage("That is not a valid URL!")
-                    clicker.sendErrorMessage("Your evidence must start with 'https://'. The procedure has been cancelled!")
+                    clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That is not a valid URL!")
+                    clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Your evidence must start with 'https://'. The procedure has been cancelled!")
                     return@begin
                 }
 

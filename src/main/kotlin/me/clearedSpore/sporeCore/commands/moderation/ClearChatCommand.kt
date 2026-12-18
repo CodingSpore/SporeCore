@@ -8,6 +8,7 @@ import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.punishment.PunishmentService
 import me.clearedSpore.sporeCore.util.Perm
@@ -34,6 +35,6 @@ class ClearChatCommand : SporeCommand() {
             }
         }
 
-        Logger.log(suffix, sender, Perm.LOG, "cleared the chat", true)
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "cleared the chat", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
     }
 }

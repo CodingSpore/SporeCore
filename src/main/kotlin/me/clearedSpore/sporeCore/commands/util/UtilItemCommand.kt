@@ -9,6 +9,7 @@ import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.ItemUtil
 import me.clearedSpore.sporeAPI.util.ItemUtil.itemStackFromBase64
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
@@ -32,14 +33,14 @@ class UtilItemCommand : SporeCommand() {
         val item = player.itemInHand
 
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!".red())
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!".red())
             return
         }
 
         val base64 = ItemUtil.itemStackToBase64(item)
 
         if (base64 == null) {
-            player.sendErrorMessage("Failed to load item from Base64!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to load item from Base64!")
             return
         }
 
@@ -59,14 +60,14 @@ class UtilItemCommand : SporeCommand() {
             val item = ItemUtil.itemStackFromBase64(base64)
 
             if (item == null) {
-                player.sendErrorMessage("Failed to load item from Base64!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to load item from Base64!")
                 return
             }
 
             player.inventory.addItem(item)
             player.sendMessage("Item loaded!")
         } catch (ex: Exception) {
-            player.sendErrorMessage("Invalid Base64 data.")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid Base64 data.")
         }
     }
 
@@ -76,7 +77,7 @@ class UtilItemCommand : SporeCommand() {
     fun onNBT(player: Player) {
         val item = player.itemInHand
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
 
@@ -96,12 +97,12 @@ class UtilItemCommand : SporeCommand() {
         val item = player.itemInHand
 
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
 
         val hash = ItemUtil.hash(item)
-        player.sendSuccessMessage("Item hash: $hash".blue())
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fItem hash: $hash".blue())
         val button = TextButton("[Copy]".blue())
             .copyToClipboard(hash)
             .hoverEvent("Click to copy!")
@@ -115,16 +116,16 @@ class UtilItemCommand : SporeCommand() {
         val item = player.itemInHand
 
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
 
         try {
             val updatedItem = ItemUtil.addNBTTag(SporeCore.instance, item, key, value)
             player.inventory.setItemInMainHand(updatedItem)
-            player.sendSuccessMessage("Successfully added NBT tag!".blue())
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully added NBT tag!".blue())
         } catch (e: Exception) {
-            player.sendErrorMessage("Failed to apply NBT tag!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to apply NBT tag!")
         }
     }
 
@@ -134,16 +135,16 @@ class UtilItemCommand : SporeCommand() {
         val item = player.itemInHand
 
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
 
         val hasTag = ItemUtil.hasNBTTag(SporeCore.instance, item, key)
         if (hasTag) {
             val value = ItemUtil.getNBTTag(SporeCore.instance, item, key) ?: "null"
-            player.sendSuccessMessage("Item has NBT tag '$key' with value '$value'")
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fItem has NBT tag '$key' with value '$value'")
         } else {
-            player.sendErrorMessage("Item does not have NBT tag '$key'")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Item does not have NBT tag '$key'")
         }
     }
 
@@ -154,14 +155,14 @@ class UtilItemCommand : SporeCommand() {
             val item = ItemUtil.itemStackFromBase64(nbtString)
 
             if (item == null || item.type == Material.AIR) {
-                player.sendErrorMessage("Failed to load item from NBT!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to load item from NBT!")
                 return
             }
 
             player.inventory.addItem(item)
-            player.sendSuccessMessage("Item loaded successfully from NBT!".blue())
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fItem loaded successfully from NBT!".blue())
         } catch (ex: Exception) {
-            player.sendErrorMessage("Invalid NBT data provided!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid NBT data provided!")
         }
     }
 
@@ -178,14 +179,14 @@ class UtilItemCommand : SporeCommand() {
         val item = player.itemInHand
 
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
 
         val meta = item.itemMeta ?: return
         meta.persistentDataContainer.keys.forEach { meta.persistentDataContainer.remove(it) }
         player.itemInHand.itemMeta = meta
-        player.sendSuccessMessage("Cleared all NBT tags from the item.")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fCleared all NBT tags from the item.")
     }
 
     @Command("util item listNBT")
@@ -193,14 +194,14 @@ class UtilItemCommand : SporeCommand() {
     fun onListNBT(player: Player) {
         val item = player.itemInHand
         if (item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
         val meta = item.itemMeta ?: return
         val keys = meta.persistentDataContainer.keys
-        if (keys.isEmpty()) player.sendErrorMessage("No NBT tags found.")
+        if (keys.isEmpty()) player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No NBT tags found.")
         else {
-            player.sendSuccessMessage("NBT tags: " + keys.joinToString(", ") { it.key })
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fNBT tags: " + keys.joinToString(", ") { it.key })
         }
     }
 
@@ -210,7 +211,7 @@ class UtilItemCommand : SporeCommand() {
         val item = player.itemInHand
 
         if (item == null || item.type == Material.AIR) {
-            player.sendErrorMessage("You must be holding an item!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must be holding an item!")
             return
         }
 
@@ -218,7 +219,7 @@ class UtilItemCommand : SporeCommand() {
             if (v is java.util.Optional<*>) v.orElse(null) else v
         }
         val json = Gson().toJson(serialized)
-        player.sendSuccessMessage("Item JSON: $json")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fItem JSON: $json")
         val button = TextButton("[Copy]".blue())
             .copyToClipboard(json)
             .hoverEvent("Click to copy!")

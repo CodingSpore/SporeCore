@@ -62,7 +62,7 @@ class UtilInventoryCommand : SporeCommand() {
         }
 
         InventoryManager.clearPlayerInventory(target)
-        sender.sendSuccessMessage("Dropped all items from $suffix${target.name}".translate() + "'s inventory.".blue())
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fDropped all items from $suffix${target.name}".translate() + "'s inventory.".blue())
     }
 
     @Command("util inventory giveall")
@@ -74,7 +74,7 @@ class UtilInventoryCommand : SporeCommand() {
             player.inventory.addItem(*items.toTypedArray())
         }
 
-        sender.sendSuccessMessage("Gave your inventory to all online players.")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fGave your inventory to all online players.")
     }
 
     @Command("util inventory give <player>")
@@ -90,7 +90,7 @@ class UtilInventoryCommand : SporeCommand() {
         val items = sender.inventory.contents.filterNotNull()
         target.inventory.addItem(*items.toTypedArray())
 
-        sender.sendSuccessMessage("Gave your inventory to $suffix${target.name}".translate() + ".".blue())
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fGave your inventory to $suffix${target.name}".translate() + ".".blue())
     }
 
     @Command("util inventory clearall <material>")
@@ -102,7 +102,7 @@ class UtilInventoryCommand : SporeCommand() {
             player.inventory.remove(item)
         }
 
-        sender.sendSuccessMessage("Cleared all ${material.name.lowercase()} from all inventories.")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fCleared all ${material.name.lowercase()} from all inventories.")
     }
 
     private class InventoryPreviewMenu(
@@ -173,7 +173,7 @@ class UtilInventoryCommand : SporeCommand() {
                         target.inventory.clear()
                         target.updateInventory()
                         var suffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
-                        viewer.sendSuccessMessage("$suffix${target.name}".translate() + "'s inventory has been cleared.".blue())
+                        viewer.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&f$suffix${target.name}".translate() + "'s inventory has been cleared.".blue())
                     }
                 })
             }

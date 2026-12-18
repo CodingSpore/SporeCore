@@ -46,13 +46,13 @@ class TpOfflineCommand : SporeCommand() {
         val shouldLog = SporeCore.instance.coreConfig.logs.teleports
 
         if (sender !is Player) {
-            sender.sendErrorMessage("Only a player can use this command")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Only a player can use this command")
             return
         }
         val user = UserManager.get(targetPlayer)
 
         if (user == null) {
-            sender.sendErrorMessage("That player does not exist.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player does not exist.")
             return
         }
 
@@ -62,13 +62,13 @@ class TpOfflineCommand : SporeCommand() {
         }
 
         if (user.lastLocation == null) {
-            sender.sendErrorMessage("That user doesn't have a last location to teleport to.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That user doesn't have a last location to teleport to.")
             return
         }
 
         sender.teleportAsync(user.lastLocation!!)
-        sender.sendSuccessMessage("Teleported to offline player ${targetPlayer.name}.")
-        Logger.log(suffix, sender, Perm.LOG, "teleported to offline player ${targetPlayer.name}", false)
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported to offline player ${targetPlayer.name}.")
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported to offline player ${targetPlayer.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         LogsService.addLog(sender.uuidStr(), "Teleported to offline player ${target.name}", LogType.TELEPORT)
     }
 }

@@ -308,7 +308,7 @@ data class User(
     fun queueMessage(message: Message) {
         if (isOnline()) {
             if(message.raw) {
-                player?.sendSuccessMessage(message.message)
+                player?.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), message.message)
             } else {
                 player?.sendMessage(message.message)
             }

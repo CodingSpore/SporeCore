@@ -18,6 +18,7 @@ import me.clearedSpore.sporeCore.menu.investigation.manage.suspect.SuspectMenu
 import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
 import me.clearedSpore.sporeAPI.util.ItemBuilder
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -50,28 +51,28 @@ class CompleteIGItem(
         if (investigation.status == InvestigationStatus.COMPLETED) {
 
             if(!clicker.hasPermission(Perm.INVESTIGATION_ADMIN)) {
-                clicker.sendErrorMessage("Only players with the investigation admin permission can delete investigations!")
+                clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Only players with the investigation admin permission can delete investigations!")
                 return
             }
 
             ConfirmMenu(clicker) {
                 val code = IdUtil.generateId(5)
-                clicker.sendSuccessMessage("Please type the following code in chat $code")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Please type the following code in chat $code")
                 ChatInputService.begin(clicker, true) { input ->
                     if(code != input) {
-                        clicker.sendErrorMessage("You did not type the correct code!")
+                        clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You did not type the correct code!")
                         return@begin
                     }
 
                     IGService.igCollection.remove(where("id").eq(investigation.id))
-                    Logger.log(suffix, clicker, Perm.ADMIN_LOG, "deleted investigation ${investigation.name}", true)
+                    Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, clicker, Perm.ADMIN_LOG, "deleted investigation ${investigation.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
                 }
             }.open(clicker)
         } else {
             ConfirmMenu(clicker) {
                 investigation.status = InvestigationStatus.COMPLETED
                 IGService.updateInvestigation(investigation)
-                Logger.log(suffix, clicker, Perm.ADMIN_LOG, "completed investigation ${investigation.name}", true)
+                Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, clicker, Perm.ADMIN_LOG, "completed investigation ${investigation.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             }.open(clicker)
         }
     }

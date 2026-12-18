@@ -35,7 +35,7 @@ class PayCommand : SporeCommand() {
     @Syntax("<player> <amount>")
     fun onPay(sender: Player, targetName: String, amountStr: String) {
         if (!SporeCore.instance.coreConfig.economy.paying) {
-            sender.sendErrorMessage("This server has disabled paying other players!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "This server has disabled paying other players!")
             return
         }
 
@@ -76,7 +76,7 @@ class PayCommand : SporeCommand() {
         }
 
         if (senderUser.balance < amount) {
-            sender.sendErrorMessage("You do not have the balance specified.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You do not have the balance specified.")
             sender.playSound(Sound.sound(
                 net.kyori.adventure.key.Key.key("block.note_block.bass"),
                 Sound.Source.PLAYER,
@@ -88,7 +88,7 @@ class PayCommand : SporeCommand() {
 
         if (!PaymentCooldownService.canPay(sender.uniqueId)) {
             val timeLeft = TimeUtil.formatDuration(Cooldown.getTimeLeft("report", sender.uuid()))
-            sender.sendErrorMessage("You must wait $timeLeft seconds before paying again.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must wait $timeLeft seconds before paying again.")
             sender.playSound(Sound.sound(
                 net.kyori.adventure.key.Key.key("block.note_block.bass"),
                 Sound.Source.PLAYER,

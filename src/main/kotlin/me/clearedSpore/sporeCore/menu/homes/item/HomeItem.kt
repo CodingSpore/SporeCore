@@ -4,6 +4,7 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.green
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.homes.`object`.Home
@@ -43,7 +44,7 @@ class HomeItem(
             clickType.isRightClick && clickType.isShiftClick -> {
                 ConfirmMenu(clicker) {
                     homeService.deleteHome(user, home.name)
-                    clicker.sendSuccessMessage("Home ${home.name} has successfully been deleted!")
+                    clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fHome ${home.name} has successfully been deleted!")
 
                 }.open(clicker)
             }

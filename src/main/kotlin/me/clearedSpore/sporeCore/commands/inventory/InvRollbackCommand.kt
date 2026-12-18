@@ -2,6 +2,7 @@ package me.clearedSpore.sporeCore.commands.inventory
 
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userFail
@@ -32,7 +33,7 @@ class InvRollbackCommand : SporeCommand() {
             UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
             if (user.pendingInventories.isEmpty()) {
-                player.sendErrorMessage("You don't have any inventories you can claim!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have any inventories you can claim!")
                 return
             }
 
@@ -47,7 +48,7 @@ class InvRollbackCommand : SporeCommand() {
 
             InvRollBackMenu(player, target).open(player)
         } else {
-            player.sendErrorMessage("You don't have permission to perform this command!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to perform this command!")
         }
     }
 }

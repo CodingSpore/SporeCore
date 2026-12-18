@@ -79,8 +79,9 @@ object InventoryManager {
     }
 
     fun clearAll() {
-        cachedInventories.clear()
         cleanupExpiredOrAll(true)
+        inventoryCollection.clear()
+        cachedInventories.clear()
     }
 
 

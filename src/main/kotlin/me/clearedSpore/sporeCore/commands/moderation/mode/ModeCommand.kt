@@ -10,6 +10,7 @@ import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.mode.ModeService
 import me.clearedSpore.sporeCore.features.mode.item.ModeItemManager
@@ -46,7 +47,7 @@ class ModeCommand : SporeCommand() {
             val highest = service.getHighestMode(player)
 
             if (highest == null) {
-                player.sendErrorMessage("You do not have access to any modes!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You do not have access to any modes!")
                 return
             }
 
@@ -56,7 +57,7 @@ class ModeCommand : SporeCommand() {
 
             service.toggleMode(player, highest.id, true)
             player.sendMessage("$status ${highest.name} mode".blue())
-            Logger.log(suffix, sender, Perm.LOG, "$status ${highest.name} mode", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "$status ${highest.name} mode", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             return
         }
 
@@ -70,12 +71,12 @@ class ModeCommand : SporeCommand() {
             val mode = service.getModeById(modeId)
 
             if (mode == null) {
-                player.sendErrorMessage("Invalid mode id: $modeId")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid mode id: $modeId")
                 return
             }
 
             if (!player.hasPermission(mode.permission)) {
-                player.sendErrorMessage("You don't have permission to toggle this mode!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to toggle this mode!")
                 return
             }
 
@@ -84,7 +85,7 @@ class ModeCommand : SporeCommand() {
 
             service.toggleMode(player, mode.id, true)
             player.sendMessage("$status ${mode.name} mode".blue())
-            Logger.log(suffix, sender, Perm.LOG, "$status ${mode.name}", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "$status ${mode.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             return
         }
 
@@ -106,7 +107,7 @@ class ModeCommand : SporeCommand() {
 
             service.toggleMode(target.player, mode.id, false)
             sender.sendMessage("$status ${mode.name} mode for ${target.player.name}".blue())
-            Logger.log(suffix, sender, Perm.LOG, "$status ${mode.name} mode for ${target.player.name}", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "$status ${mode.name} mode for ${target.player.name}", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             return
         }
     }

@@ -63,9 +63,9 @@ object IGService {
         try {
             igCollection.insert(investigation.toDocument())
             Logger.infoDB("New investigation '$name' made by ${creator.name}")
-            Logger.log(suffix, creator, Perm.ADMIN_LOG, "&rstarted a new investigation", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, creator, Perm.ADMIN_LOG, "&rstarted a new investigation", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             logAction(investigation.id, IGLogType.STARTED, creator.safeUuidStr(), "Started the investigation")
-            creator.sendSuccessMessage("Successfully started investigation")
+            creator.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully started investigation")
             ManageIGMenu(investigation.id, creator).open(creator)
         } catch (ex: Exception) {
             throw LoggedException(
@@ -287,13 +287,13 @@ object IGService {
 
         val investigation = findInvestigation(investigationID) ?: run {
             Logger.errorDB("Cannot find investigation with ID $investigationID")
-            sender.sendErrorMessage("Investigation not found")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Investigation not found")
             return
         }
 
         if (!config.features.punishments) {
             Logger.errorDB("Failed to add punishment: Punishments are disabled")
-            sender.sendErrorMessage("Punishments are disabled")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Punishments are disabled")
             return
         }
 
@@ -301,12 +301,12 @@ object IGService {
 
         val punishment = PunishmentService.findPunishmentById(punishID) ?: run {
             Logger.errorDB("Cannot find punishment with ID $punishID")
-            sender.sendErrorMessage("Cannot find punishment with ID $punishID")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Cannot find punishment with ID $punishID")
             return
         }
 
         if (investigation.linkedPunishments.any { it.id == punishment.id }) {
-            sender.sendErrorMessage("That punishment is already linked to this investigation")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That punishment is already linked to this investigation")
             return
         }
 
@@ -333,13 +333,13 @@ object IGService {
 
         val investigation = findInvestigation(investigationID) ?: run {
             Logger.errorDB("Cannot find investigation with ID $investigationID")
-            sender.sendErrorMessage("Investigation not found")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Investigation not found")
             return
         }
 
         if (!config.features.punishments) {
             Logger.errorDB("Failed to remove punishment: Punishments are disabled")
-            sender.sendErrorMessage("Punishments are disabled")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Punishments are disabled")
             return
         }
 
@@ -347,12 +347,12 @@ object IGService {
 
         val punishment = PunishmentService.findPunishmentById(punishID) ?: run {
             Logger.errorDB("Cannot find punishment with ID $punishID")
-            sender.sendErrorMessage("Cannot find punishment with ID $punishID")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Cannot find punishment with ID $punishID")
             return
         }
 
         if (investigation.linkedPunishments.any { it.id != punishment.id }) {
-            sender.sendErrorMessage("That punishment is not linked to this investigation")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That punishment is not linked to this investigation")
             return
         }
 

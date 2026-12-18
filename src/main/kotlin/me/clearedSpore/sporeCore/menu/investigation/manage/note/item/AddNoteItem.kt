@@ -2,6 +2,7 @@ package me.clearedSpore.sporeCore.menu.investigation.manage.note.item
 
 import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.ChatInputService
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
@@ -19,6 +20,7 @@ import me.clearedSpore.sporeCore.menu.investigation.manage.role.RoleManageMenu
 import me.clearedSpore.sporeCore.menu.investigation.manage.suspect.SuspectMenu
 import me.clearedSpore.sporeCore.user.UserManager
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.ClickType
@@ -38,13 +40,13 @@ class AddNoteItem(
     }
 
     override fun onClickEvent(clicker: Player, clickType: ClickType) {
-        clicker.sendSuccessMessage("Please provide the note name in chat")
+        clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fPlease provide the note name in chat")
         ChatInputService.begin(clicker, true) { name ->
-            clicker.sendSuccessMessage("Please provide the note description in chat")
+            clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fPlease provide the note description in chat")
             ChatInputService.begin(clicker, true) { description ->
 
                 IGService.addNote(investigationID, name, description, clicker)
-                clicker.sendSuccessMessage("Successfully added $name as a note to the investigation.")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully added $name as a note to the investigation.")
             }
         }
     }

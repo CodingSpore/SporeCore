@@ -9,6 +9,8 @@ import co.aikar.commands.annotation.Subcommand
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
+import me.clearedSpore.sporeAPI.util.CC.translate
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userFail
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuid
@@ -39,7 +41,7 @@ class MessagesCommand : SporeCommand() {
         }
 
         if (user.messages.isEmpty()) {
-            player.sendErrorMessage("You don't have any messages!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have any messages!")
             return
         }
 
@@ -72,7 +74,7 @@ class MessagesCommand : SporeCommand() {
         )
 
         user.queueMessage(message)
-        player.sendSuccessMessage("Successfully sent the message to &f${user.playerName}")
+        player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully sent the message to &f${user.playerName}")
     }
 
     @Command("messages admin view <player>")
@@ -87,7 +89,7 @@ class MessagesCommand : SporeCommand() {
         }
 
         if(user.messages.isEmpty()) {
-            player.sendErrorMessage("That player does not have any messages!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player does not have any messages!")
             return
         }
 

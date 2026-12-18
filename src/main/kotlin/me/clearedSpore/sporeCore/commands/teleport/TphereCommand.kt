@@ -44,14 +44,14 @@ class TphereCommand : SporeCommand() {
         }
 
         if (!sender.hasPermission(Perm.GAMEMODE_OTHERS)) {
-            sender.sendErrorMessage("You don't have permission to set the gamemodes of others")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to set the gamemodes of others")
             return
         }
 
         val players = targets.values()
 
         if (players.isEmpty()) {
-            sender.sendErrorMessage("No players matched that selector.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No players matched that selector.")
             return
         }
 
@@ -61,15 +61,15 @@ class TphereCommand : SporeCommand() {
                 LogsService.addLog(sender.name, "Teleported $targetSuffix${players.first().name}&r to them", LogType.TELEPORT)
             }
             players.first().teleportAsync(sender.location)
-            Logger.log(suffix, sender, Perm.LOG, "teleported $targetSuffix${players.first().name}&r to them", false)
-            sender.sendSuccessMessage("Teleported ${players.first().name} to you.")
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported $targetSuffix${players.first().name}&r to them", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported ${players.first().name} to you.")
         } else {
             if (SporeCore.instance.coreConfig.logs.teleports) {
                 LogsService.addLog(sender.name, "Teleported ${players.size} players to them", LogType.TELEPORT)
             }
             players.forEach { it.teleportAsync(sender.location) }
-            Logger.log(suffix, sender, Perm.LOG, "teleported ${players.size} players to them", false)
-            sender.sendSuccessMessage("Teleported ${players.size} players to you.")
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, "teleported ${players.size} players to them", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported ${players.size} players to you.")
         }
 
     }

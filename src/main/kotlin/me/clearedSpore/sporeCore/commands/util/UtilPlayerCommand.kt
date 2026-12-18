@@ -13,6 +13,7 @@ import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.joinWithSpaces
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.vanish.VanishService
@@ -43,12 +44,12 @@ class UtilPlayerCommand : SporeCommand() {
             return
         }
 
-        sender.sendSuccessMessage("$targetName UUID is: &f${target.uniqueId}")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&f$targetName UUID is: &f${target.uniqueId}")
         val button = TextButton("[Click to copy]".blue())
             .copyToClipboard(target.uniqueId.toString())
             .hoverEvent("Click to copy!")
             .onClick {
-                sender.sendSuccessMessage("Successfully copied!")
+                sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully copied!")
             }
             .build(sender)
         sender.sendMessage(button)
@@ -69,7 +70,7 @@ class UtilPlayerCommand : SporeCommand() {
         meta.owningPlayer = target
         head.itemMeta = meta
 
-        sender.sendSuccessMessage("Player skull for $suffix${target.name}" + " created!".blue())
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fPlayer skull for $suffix${target.name}" + " created!".blue())
         if (sender is Player) {
             sender.inventory.addItem(head)
         }
@@ -87,12 +88,12 @@ class UtilPlayerCommand : SporeCommand() {
         var suffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
 
         if (!target.isOnline) {
-            sender.sendErrorMessage("That player is not online.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "That player is not online.")
             return
         }
 
         target.sendMessage(message.translate())
-        sender.sendSuccessMessage("Successfully send the message to $suffix${target.name}")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully send the message to $suffix${target.name}")
         sender.sendMessage("Message: $message".blue())
     }
 
@@ -105,7 +106,7 @@ class UtilPlayerCommand : SporeCommand() {
         head.itemMeta = meta
 
 
-        sender.sendSuccessMessage("Custom skull with ID $skullId created!")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fCustom skull with ID $skullId created!")
         if (sender is Player) {
             sender.inventory.addItem(head)
         }
@@ -117,16 +118,16 @@ class UtilPlayerCommand : SporeCommand() {
     fun vanished(sender: CommandSender, @Argument("player", suggestions = "players") targetName: String) {
         val target = Bukkit.getPlayer(targetName)
         if (target == null) {
-            sender.sendErrorMessage("&e$targetName".translate() + " is offline, cannot retrieve their vanish status.".red())
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&e$targetName".translate() + " is offline, cannot retrieve their vanish status.".red())
             return
         }
         var suffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
 
         val isVanished = VanishService.isVanished(target.uniqueId)
         if (isVanished) {
-            sender.sendSuccessMessage("$suffix${target.name}".translate() + " is &fvanished!".blue())
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&f$suffix${target.name}".translate() + " is &fvanished!".blue())
         } else {
-            sender.sendSuccessMessage("$suffix${target.name}".translate() + " is &fvisible!".blue())
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&f$suffix${target.name}".translate() + " is &fvisible!".blue())
         }
     }
 
@@ -135,14 +136,14 @@ class UtilPlayerCommand : SporeCommand() {
     fun location(sender: CommandSender, @Argument("player", suggestions = "players") targetName: String) {
         val target = Bukkit.getPlayer(targetName)
         if (target == null) {
-            sender.sendErrorMessage("$targetName is offline, cannot retrieve location!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "$targetName is offline, cannot retrieve location!")
             return
         }
 
         val loc = target.location
         val copyString = "${loc.blockX}, ${loc.blockY}, ${loc.blockZ}, ${loc.world?.name ?: "world"}"
         var suffix = chatService?.getPlayerSuffix(target)?.legacyToMiniMessage() ?: ""
-        sender.sendSuccessMessage("$suffix${target.name}" + "'s location: ${loc.world?.name} x:${loc.blockX} y:${loc.blockY} z:${loc.blockZ}".white())
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "$suffix${target.name}" + "'s location: ${loc.world?.name} x:${loc.blockX} y:${loc.blockY} z:${loc.blockZ}".white())
 
         if (sender is Player) {
             val copyButton = TextButton("[Copy]".blue())

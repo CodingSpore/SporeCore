@@ -3,6 +3,7 @@ package me.clearedSpore.sporeCore.commands.moderation
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import co.aikar.commands.annotation.*
 import co.aikar.commands.annotation.Optional
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.userJoinFail
@@ -25,7 +26,7 @@ class HistoryCommand : SporeCommand() {
 
         if (targetName != null) {
             if (!player.hasPermission(Perm.HISTORY_OTHERS)) {
-                player.sendErrorMessage("You don't have permission to view other players their history!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to view other players their history!")
                 return
             }
             val target = Bukkit.getOfflinePlayer(targetName)

@@ -650,9 +650,13 @@ data class KitsConfig(
 data class GeneralConfig(
 
     @Comment(
-        "This will be the prefix for ingame and console logging!"
+        "This will be the prefix for ingame and console logging!",
+        "The coloredPrefix variable will be used for public in-game feedback & logging.",
+        "The coloredStaffPrefix variable will be used for staff in-game feedback & logging."
     )
     var prefix: String = "SporeCore",
+    var coloredPrefix: String = "&#1D91FFSporeCore » ",
+    var coloredStaffPrefix: String = "\uD83D\uDEE0 &#1D91FFSporeCore » ",
 
     @Comment(
         "When a player wants to teleport for example to spawn and",
@@ -681,6 +685,12 @@ data class GeneralConfig(
         "Keep this disabled to reduce amount of console lines"
     )
     var debug: Boolean = false,
+
+    @Comment(
+        "Makes it so all staff related logsso the ",
+        "sender are sent to the main executor as well"
+    )
+    var senderReceiveStaffLogs: Boolean = false,
 
     @Comment(
         "Commands that can be run when a player",

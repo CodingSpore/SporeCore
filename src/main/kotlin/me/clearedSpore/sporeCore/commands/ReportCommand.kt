@@ -8,6 +8,7 @@ import me.clearedSpore.sporeAPI.util.Cooldown
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.hasJoinedBefore
 import me.clearedSpore.sporeCore.extension.PlayerExtension.safeUuid
 import me.clearedSpore.sporeCore.extension.PlayerExtension.safeUuidStr
@@ -38,13 +39,13 @@ class ReportCommand : SporeCommand() {
             val target = Bukkit.getOfflinePlayer(targetName)
 
             if(target.safeUuid() == player.safeUuid()){
-                player.sendErrorMessage("You cannot report yourself!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You cannot report yourself!")
                 return
             }
 
             if (Cooldown.isOnCooldown("report", player.uuid())) {
                 val timeLeft = TimeUtil.formatDuration(Cooldown.getTimeLeft("report", player.uuid()))
-                player.sendErrorMessage("Please wait $timeLeft seconds before doing this again!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Please wait $timeLeft seconds before doing this again!")
                 return
             }
 
@@ -60,7 +61,7 @@ class ReportCommand : SporeCommand() {
 
             if (remaining != null) {
                 val time = TimeUtil.formatDuration(remaining, TimeUtil.TimeUnitStyle.SHORT, 2)
-                player.sendErrorMessage("You must wait $time before reporting this player again!")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must wait $time before reporting this player again!")
                 return
             }
 
@@ -73,19 +74,19 @@ class ReportCommand : SporeCommand() {
     @Permission(Perm.REPORT_ADMIN)
     fun onCleanup(sender: CommandSender) {
         ReportService.cleanupReports()
-        sender.sendSuccessMessage("Successfully cleaned up all reports!")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully cleaned up all reports!")
     }
 
     @Command("report evidence <id>")
     @Permission(Perm.REPORT_STAFF)
     fun onEvidence(sender: CommandSender, @Argument("id") reportID: String) {
         val reportDoc = ReportService.reportCollection.find(where("id").eq(reportID)).firstOrNull() ?: run {
-            sender.sendErrorMessage("Failed to find report!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to find report!")
             return
         }
 
         val report = Report.fromDocument(reportDoc) ?: run {
-            sender.sendErrorMessage("Failed to parse report!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to parse report!")
             return
         }
 

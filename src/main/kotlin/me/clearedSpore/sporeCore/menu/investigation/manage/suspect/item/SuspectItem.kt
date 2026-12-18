@@ -5,6 +5,7 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuidStr
@@ -14,6 +15,7 @@ import me.clearedSpore.sporeCore.features.investigation.`object`.suspect.Suspect
 import me.clearedSpore.sporeCore.menu.investigation.manage.suspect.SuspectMenu
 import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.Util.wrapWithColors
 import org.bukkit.Material
@@ -67,7 +69,7 @@ class SuspectItem(
         } else if (clickType == ClickType.RIGHT && (clicker.hasPermission(Perm.INVESTIGATION_ADMIN) || investigation.admin.contains(viewer.uuidStr()))) {
             ConfirmMenu(clicker) {
                 IGService.removeSuspect(investigation.id, viewer.uuidStr(), suspect.id)
-                clicker.sendSuccessMessage("Successfully removed ${suspect.getSuspectName()}")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully removed ${suspect.getSuspectName()}")
                 SuspectMenu(investigation.id, clicker).open(clicker)
             }.open(clicker)
         }

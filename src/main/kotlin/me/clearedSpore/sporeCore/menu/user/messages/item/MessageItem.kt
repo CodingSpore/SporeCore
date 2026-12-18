@@ -4,6 +4,7 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
@@ -77,14 +78,14 @@ class MessageItem(
         if (clickType == ClickType.SHIFT_LEFT && adminMode) {
             user.messages.remove(message)
             user.save(silent = SporeCore.instance.coreConfig.general.debug)
-            clicker.sendSuccessMessage("Successfully deleted the message!")
+            clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully deleted the message!")
             MessagesMenu(user, clicker, true).open(clicker)
             return
         }
 
         if (clickType == ClickType.LEFT) {
             if (message.message.length > 25) {
-                clicker.sendSuccessMessage("Message #$index: ")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fMessage #$index: ")
                 clicker.sendMessage(message.message)
             }
             return

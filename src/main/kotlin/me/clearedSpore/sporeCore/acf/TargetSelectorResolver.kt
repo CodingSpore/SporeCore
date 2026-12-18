@@ -2,7 +2,9 @@ package me.clearedSpore.sporeCore.acf
 
 import co.aikar.commands.BukkitCommandExecutionContext
 import co.aikar.commands.contexts.ContextResolver
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.acf.error.SelectorErrorHandler
 import me.clearedSpore.sporeCore.acf.permissions.PermissionTree
 import me.clearedSpore.sporeCore.acf.selector.SelectorMeta
@@ -28,7 +30,7 @@ class TargetSelectorResolver(
     override fun getContext(context: BukkitCommandExecutionContext): Collection<Entity> {
         val sender = context.sender
         val input = context.popFirstArg() ?: run {
-            sender.sendErrorMessage("You must specify a target.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You must specify a target.")
             return emptyList()
         }
 

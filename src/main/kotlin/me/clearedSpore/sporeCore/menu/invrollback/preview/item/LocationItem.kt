@@ -4,10 +4,12 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gold
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeCore.inventory.`object`.InventoryData
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -42,9 +44,9 @@ class LocationItem(
         if (location != null) {
             clicker.closeInventory()
             clicker.teleportAsync(location)
-            clicker.sendSuccessMessage("Teleported to save location!")
+            clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fTeleported to save location!")
         } else {
-            clicker.sendErrorMessage("Failed to find location!")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to find location!")
         }
     }
 }

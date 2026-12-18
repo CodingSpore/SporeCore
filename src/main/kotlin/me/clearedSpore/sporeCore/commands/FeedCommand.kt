@@ -12,6 +12,7 @@ import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.command.CommandSender
@@ -32,20 +33,20 @@ class FeedCommand : SporeCommand() {
 
         if (targets == null) {
             check(sender is Player) { Logger.error("You must specify a target.") }
-            sender.sendSuccessMessage("You have been fed!")
+            sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fYou have been fed!")
             sender.foodLevel = 20 ; sender.saturation = 20f
             return
         }
 
         if (!sender.hasPermission(Perm.FEED_OTHERS)) {
-            sender.sendErrorMessage("You don't have permission to feed other players")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to feed other players")
             return
         }
 
         val players = targets.values()
 
         if (players.isEmpty()) {
-            sender.sendErrorMessage("No players matched that selector.")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "No players matched that selector.")
             return
         }
 
@@ -61,11 +62,12 @@ class FeedCommand : SporeCommand() {
         )
 
         Logger.log(
+            SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(),
             suffix,
             sender,
             Perm.LOG,
             "fed ${players.size} player(s)",
-            false
+            SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
         )
     }
 }

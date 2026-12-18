@@ -34,7 +34,7 @@ object TeleportRequestService {
 
     fun sendRequest(requester: Player, target: Player, type: RequestType) {
         if (requester == target) {
-            requester.sendErrorMessage("You cannot send a request to yourself.")
+            requester.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You cannot send a request to yourself.")
             return
         }
 
@@ -106,7 +106,7 @@ object TeleportRequestService {
     fun accept(target: Player) {
         val request = pendingRequests[target]
         if (request == null) {
-            target.sendErrorMessage("You have no pending teleport requests.")
+            target.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You have no pending teleport requests.")
             return
         }
 
@@ -176,7 +176,7 @@ object TeleportRequestService {
     fun deny(target: Player) {
         val request = pendingRequests.remove(target)
         if (request == null) {
-            target.sendErrorMessage("You have no pending teleport requests.")
+            target.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You have no pending teleport requests.")
             return
         }
         val requesterSuffix = chatService?.getPlayerSuffix(request.requester.player)?.translate()

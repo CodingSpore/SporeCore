@@ -56,7 +56,7 @@ class ChatListener : Listener {
             val msg = event.message
             if (msg.equals("cancel", true)) {
                 ChatInputService.cancel(player)
-                player.sendErrorMessage("Cancelled procedure.")
+                player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Cancelled procedure.")
             } else {
                 Tasks.run {
                     ChatInputService.consume(player, msg)
@@ -72,7 +72,7 @@ class ChatListener : Listener {
         }
 
 //        if (!senderUser.getSettingOrDefault(ChatEnabledSetting())) {
-//            player.sendErrorMessage("You can't send messages while having chat disabled!")
+//            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You can't send messages while having chat disabled!")
 //            event.isCancelled = true
 //            return
 //        }
@@ -124,8 +124,8 @@ class ChatListener : Listener {
             val channel = ChatChannelService.getChannelByName(userChannelId)
             if (channel != null) {
                 if (!player.hasPermission(channel.permission) || !player.hasPermission(Perm.CHANNEL_ALLOW)) {
-                    player.sendErrorMessage("You don't have permission to type in this channel!")
-                    player.sendErrorMessage("Your channel has been set to global!")
+                    player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "You don't have permission to type in this channel!")
+                    player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Your channel has been set to global!")
                     UserManager.get(player)?.let { ChatChannelService.resetChannel(it) }
                     event.isCancelled = true
                     return

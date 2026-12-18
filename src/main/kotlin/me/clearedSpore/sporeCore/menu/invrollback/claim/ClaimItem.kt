@@ -4,6 +4,7 @@ import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
 import me.clearedSpore.sporeAPI.util.CC.gray
 import me.clearedSpore.sporeAPI.util.CC.red
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
@@ -36,12 +37,12 @@ class ClaimItem(
 
         if (user == null) {
             clicker.closeInventory()
-            clicker.sendErrorMessage("Failed to load user data!")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to load user data!")
             return
         }
 
         if (!user.pendingInventories.contains(inventoryId)) {
-            clicker.sendErrorMessage("This inventory has already been claimed.")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "This inventory has already been claimed.")
             clicker.closeInventory()
             return
         }
@@ -51,7 +52,7 @@ class ClaimItem(
         if (data == null) {
             user.pendingInventories.remove(inventoryId)
             UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
-            clicker.sendErrorMessage("This inventory no longer exists.")
+            clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "This inventory no longer exists.")
             clicker.closeInventory()
             return
         }
@@ -65,7 +66,7 @@ class ClaimItem(
                 UserManager.save(user, SporeCore.instance.coreConfig.general.debug)
 
                 clicker.closeInventory()
-                clicker.sendSuccessMessage("Successfully rolled back your inventory!")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully rolled back your inventory!")
 
                 val dcConfig = SporeCore.instance.coreConfig.discord
                 if (dcConfig.rollback.isNotEmpty()) {
@@ -80,7 +81,7 @@ class ClaimItem(
 
             } catch (e: Exception) {
                 clicker.closeInventory()
-                clicker.sendErrorMessage("Failed to claim refund!")
+                clicker.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to claim refund!")
                 Logger.error("Failed to restore inventory data")
                 e.printStackTrace()
             }

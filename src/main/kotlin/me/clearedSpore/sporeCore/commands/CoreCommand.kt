@@ -5,6 +5,7 @@ import co.aikar.commands.annotation.*
 import co.aikar.commands.annotation.Optional
 import de.exlll.configlib.ConfigurationException
 import de.exlll.configlib.YamlConfigurations
+import me.clearedSpore.sporeAPI.Extension.uuid
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
 import me.clearedSpore.sporeAPI.command.SporeCommand
 import me.clearedSpore.sporeAPI.exception.LoggedException
@@ -25,6 +26,7 @@ import me.clearedSpore.sporeAPI.util.Webhook
 import me.clearedSpore.sporeAPI.util.log
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
 import me.clearedSpore.sporeCore.CoreConfig
+import me.clearedSpore.sporeCore.Database
 import me.clearedSpore.sporeCore.DatabaseManager
 import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.SporeCore.Companion.version
@@ -37,6 +39,7 @@ import me.clearedSpore.sporeCore.features.currency.`object`.CreditAction
 import me.clearedSpore.sporeCore.features.currency.`object`.CreditLog
 import me.clearedSpore.sporeCore.features.currency.`object`.PackagePurchase
 import me.clearedSpore.sporeCore.features.discord.DiscordService
+import me.clearedSpore.sporeCore.features.discord.`object`.DiscordLinks
 import me.clearedSpore.sporeCore.features.eco.EconomyService
 import me.clearedSpore.sporeCore.features.logs.LogsService.cleanupLogs
 import me.clearedSpore.sporeCore.features.mode.ModeService
@@ -52,10 +55,13 @@ import me.clearedSpore.sporeCore.util.Util.niceName
 import me.clearedSpore.sporeCore.util.Util.noTranslate
 import me.clearedSpore.sporeCore.util.button.CallbackRegistry
 import me.clearedSpore.sporeCore.util.button.TextButton
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
+import org.dizitart.no2.filters.FluentFilter
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
 import org.incendo.cloud.annotations.Permission
@@ -115,7 +121,7 @@ class CoreCommand : SporeCommand() {
                 sender.sendMessage("Reload complete. Took ${duration}ms.".blue())
                 plugin.logStartupBanner()
                 Logger.info("SporeCore reloaded in ${duration}ms, by ${sender.name}.")
-                Logger.log(suffix, sender, Perm.ADMIN_LOG, "reloaded the plugin", false)
+                Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.ADMIN_LOG, "reloaded the plugin", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             }
 
             .exceptionally { ex ->
@@ -208,7 +214,7 @@ class CoreCommand : SporeCommand() {
             sender.sendMessage("[SporeCore] &fA new update is available!".blue())
             sender.sendMessage("[SporeCore] &fCurrent version: &e${plugin.description.version}".blue())
             sender.sendMessage("[SporeCore] &fLatest version: &e${checker.latestVersion}".blue())
-            sender.sendMessage("[SporeCore] &fDownload at: &ehttps://www.spigotmc.org/resources/sporecore.121185/".blue())
+            sender.sendMessage("[SporeCore] &fDownload at: &ehttps://modrinth.com/plugin/sporecore/version/${checker.latestVersion}".blue())
         } else {
             sender.sendMessage("[SporeCore] Plugin is up to date!".blue())
         }
@@ -402,7 +408,7 @@ class CoreCommand : SporeCommand() {
             sender.sendMessage(
                 "Rolled back $rollbackCount punishments from $staffName in the last $timeArg (took ${end - start}ms).".blue()
             )
-            Logger.log(suffix, sender, Perm.ADMIN_LOG, "rolled back punishments made by $staffName", true)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.ADMIN_LOG, "rolled back punishments made by $staffName", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
             val config = SporeCore.instance.coreConfig.discord
             val webhook = Webhook(config.staffRollback)
             if (config.staffRollbackPing.isNullOrBlank()) {
@@ -639,6 +645,74 @@ class CoreCommand : SporeCommand() {
         }
     }
 
+    @Command("sporecore user <player> clear")
+    @Command("core user <player> clear")
+    @Permission("*")
+    fun onUserClear(
+        sender: CommandSender,
+        @Argument("player", suggestions = "players") targetName: String
+    ): Boolean {
+        val dcConfig = SporeCore.instance.coreConfig.discord
+        check(sender is ConsoleCommandSender) {
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Only console can use this command!")
+            return false
+        }
+
+        val target = Bukkit.getOfflinePlayer(targetName)
+        if (!target.hasPlayedBefore() && !target.isOnline) {
+            sender.sendMessage("That player has never joined before!".red())
+            return false
+        }
+
+        val user = UserManager.get(target) ?: run {
+            sender.userJoinFail()
+            return false
+        }
+
+        if (target.isOnline) {
+            Bukkit.getPlayer(targetName)?.kick(Component.text("Your data is being reset!", NamedTextColor.RED))
+        }
+
+        val userCollection = DatabaseManager.getUserCollection()
+        val inventoryCollection = DatabaseManager.getInventoryCollection()
+
+        UserManager.remove(user.uuid)
+        user.discordID?.let { DiscordLinks.unlink(it) }
+        val result = userCollection.remove(FluentFilter.where("uuidStr").eq(user.uuid.toString()))
+        Logger.info("Successfully deleted ${target.name} from the database.")
+
+        if (dcConfig.rollback.isNotEmpty()) {
+            Tasks.runAsync {
+                try {
+
+                    val webhook = Webhook(dcConfig.rollback)
+
+                    if (dcConfig.rollbackPing.isNotEmpty()) {
+                        webhook.setMessage(dcConfig.rollbackPing)
+                    }
+
+                    val embed = Webhook.Embed()
+                        .setTitle("User Cleared")
+                        .setColor(0xFF0000)
+                        .setAuthor("SporeCore Logs", "https://cdn.modrinth.com/data/8X4HqUuD/980c64224cb4fb48829d90a0d51c36b565ad8a05_96.webp")
+                        .setDescription("All user data in relation to SporeCore for **${target.name}** was cleared through Console. If this wasn't authorized, please check console logs to see who executed this.")
+
+
+                    webhook.setUsername("SporeCore Logs")
+                        .setProfileURL("https://cdn.modrinth.com/data/8X4HqUuD/980c64224cb4fb48829d90a0d51c36b565ad8a05_96.webp")
+                    webhook.addEmbed(embed)
+
+                    webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
+                } catch (e: Exception) {
+                    Logger.error("Failed to send discord message!")
+                    e.printStackTrace()
+                }
+            }
+        }
+
+        return result.affectedCount > 0
+    }
+
 
     @Command("sporecore user <player> set <field> <value>")
     @Command("core user <player> set <field> <value>")
@@ -686,7 +760,7 @@ class CoreCommand : SporeCommand() {
         }
     }
 
-    @Command("sproecore callback <id>")
+    @Command("sporecore callback <id>")
     @Command("core callback <id>")
     private fun onCallback(sender: CommandSender, @Argument("id") id: String) {
         CallbackRegistry.execute(sender, id)
@@ -707,18 +781,24 @@ class CoreCommand : SporeCommand() {
 
         val config = SporeCore.instance.coreConfig
 
-        val msgButton = TextButton("[Click to view]".blue())
-            .hoverEvent("Click to view messages")
-            .runCommand("messages admin view ${target.name}")
-            .build(sender)
-
         sender.sendMessage("=== User Info for ${target.name} ===".blue())
         sender.sendMessage("UUID: ".white() + target.uniqueId.toString().green() + " (uuidStr)".gray())
         sender.sendMessage("First Join: ".white() + (user.firstJoin ?: "Unknown").green() + " (firstJoin)".gray())
         sender.sendMessage("Homes: ".white() + user.homes.size.toString().green() + " (homes)".gray())
+
         sender.sendMessage(
-            "Messages: ".white() + user.messages.size.toString().green() + " (messages)".gray() + msgButton
+            "Messages: ".white() + user.messages.size.toString().green() + " (messages)".gray()
         )
+        if (user.messages.isNotEmpty()) {
+            val msgButton = TextButton("[Click to view]".blue())
+                .hoverEvent("Click to view messages")
+                .runCommand("messages admin view ${target.name}")
+                .build(sender)
+
+            sender.sendMessage(msgButton)
+        } else {
+            sender.sendMessage("   User has no messages".red())
+        }
         sender.sendMessage("Balance: ".white() + EconomyService.format(user.balance).green() + " (balance)".gray())
         sender.sendMessage("Last join: ".white() + user.lastJoin?.green() + " (lastJoin)".gray())
         sender.sendMessage(
@@ -726,9 +806,9 @@ class CoreCommand : SporeCommand() {
         )
         sender.sendMessage("Credits: ".white() + user.credits.toString().gray() + " (credits)".gray())
         sender.sendMessage("Credits Spent: ".white() + user.creditsSpent.toString().green() + " (creditsSpent)".gray())
-        sender.sendMessage("tpsBar: ".white() + user.tpsBar.toString().niceName().green() + " (tpsBar)".gray())
+        sender.sendMessage("TPS Bar: ".white() + user.tpsBar.toString().niceName().green() + " (tpsBar)".gray())
         if(config.discord.enabled) {
-            sender.sendMessage("discord ID: ".white() + (user.discordID ?: "Not linked").green() + " (discordID)".gray())
+            sender.sendMessage("Discord ID: ".white() + (user.discordID ?: "Not linked").green() + " (discordID)".gray())
         }
 
         sender.sendMessage("Past Reports: ".white() + user.pastReports.size.toString().green() + " (pastReports)".gray())
@@ -747,7 +827,7 @@ class CoreCommand : SporeCommand() {
                     " (channel)".gray()
         )
 
-        sender.sendMessage("Pending inventories: ".white() + "(pendingInventories)".gray())
+        sender.sendMessage("Pending Inventories: ".white() + "(pendingInventories)".gray())
 
         if (user.pendingInventories.isNotEmpty()) {
             val button = TextButton("[Click to view]".blue())
@@ -769,7 +849,7 @@ class CoreCommand : SporeCommand() {
     fun onDeleteLogs(sender: CommandSender, @Argument("confirm") confirm: String?) {
         val dcConfig = SporeCore.instance.coreConfig.discord
         check(sender is ConsoleCommandSender) {
-            sender.sendErrorMessage("Only console can execute this command")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Only console can execute this command")
             return
         }
 
@@ -797,12 +877,12 @@ class CoreCommand : SporeCommand() {
                     val embed = Webhook.Embed()
                         .setTitle("Logs Cleared")
                         .setColor(0xFF0000)
-                        .setAuthor("Console", DiscordService.getConsoleAvatar())
+                        .setAuthor("SporeCore Logs", "https://cdn.modrinth.com/data/8X4HqUuD/980c64224cb4fb48829d90a0d51c36b565ad8a05_96.webp")
                         .setDescription("All logs have been cleared through Console. If this wasn't authorized, please check console logs to see who executed this.")
 
 
-                    webhook.setProfileURL(DiscordService.getConsoleAvatar())
-                    webhook.setUsername("Console")
+                    webhook.setUsername("SporeCore Logs")
+                        .setProfileURL("https://cdn.modrinth.com/data/8X4HqUuD/980c64224cb4fb48829d90a0d51c36b565ad8a05_96.webp")
                     webhook.addEmbed(embed)
 
                     webhook.send(debug = SporeCore.instance.coreConfig.general.debug)
@@ -827,7 +907,7 @@ class CoreCommand : SporeCommand() {
             val inventory = InventoryManager.getInventory(id)
 
             if (inventory == null) {
-                sender.sendErrorMessage("Failed to load inventory!")
+                sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to load inventory!")
                 return
             }
 

@@ -9,6 +9,7 @@ import me.clearedSpore.sporeAPI.util.CC.legacyToMiniMessage
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.command.CommandSender
@@ -35,11 +36,12 @@ class GodCommand : SporeCommand() {
                 "Your godmode has been ${if (player.isInvulnerable) "enabled" else "disabled"}.".blue()
             )
             Logger.log(
+                SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), 
                 suffix,
                 sender,
                 Perm.MODE_ALLOW,
                 "has ${if (player.isInvulnerable) "enabled" else "disabled"} godmode",
-                false
+                SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
             )
             return
         }
@@ -47,12 +49,12 @@ class GodCommand : SporeCommand() {
 
         sender.sendMessage("GodMode ${if (target.isInvulnerable) "enabled" else "disabled"} for $targetSuffix${target.name}".blue() + ".".blue())
         target.isInvulnerable = !target.isInvulnerable
-        Logger.log(
+        Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), 
             suffix,
             sender,
             Perm.MODE_ALLOW,
             "has ${if (target.isInvulnerable) "enabled" else "disabled"} godmode for $targetSuffix${target.name}",
-            false
+            SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
         )
     }
 }

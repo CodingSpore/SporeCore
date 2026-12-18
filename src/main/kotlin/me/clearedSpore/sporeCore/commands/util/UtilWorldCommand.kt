@@ -7,6 +7,8 @@ import me.clearedSpore.sporeAPI.util.CC.white
 import me.clearedSpore.sporeAPI.util.Message.sendErrorMessage
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.annotation.RegisterCommand
+import me.clearedSpore.sporeAPI.util.CC.translate
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.button.TextButton
 import org.bukkit.Bukkit
@@ -28,16 +30,16 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
-        sender.sendSuccessMessage("World name: &f${world.name}")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fWorld name: &f${world.name}")
         val button = TextButton("[Copy]".blue())
             .copyToClipboard(world.name)
             .hoverEvent("Click to copy!")
             .onClick {
-                sender.sendSuccessMessage("Successfully copied!")
+                sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully copied!")
             }
             .build(sender)
         if (sender is Player) {
@@ -52,18 +54,18 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
         val loc = world.spawnLocation
-        sender.sendSuccessMessage("Spawn of ${world.name}: x=${loc.blockX} y=${loc.blockY} z=${loc.blockZ}")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSpawn of ${world.name}: x=${loc.blockX} y=${loc.blockY} z=${loc.blockZ}")
         val copyString = "${loc.blockX}, ${loc.blockY}, ${loc.blockZ}, ${loc.world?.name ?: "world"}"
         val button = TextButton("[Copy]".blue())
             .copyToClipboard(copyString)
             .hoverEvent("Click to copy!")
             .onClick {
-                sender.sendSuccessMessage("Successfully copied!")
+                sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully copied!")
             }
             .build(sender)
         if (sender is Player) {
@@ -84,12 +86,12 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
         world.spawnLocation = Location(world, x.toDouble(), y.toDouble(), z.toDouble())
-        sender.sendSuccessMessage("Set spawn of ${world.name} to x=$x y=$y z=$z")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet spawn of ${world.name} to x=$x y=$y z=$z")
     }
 
 
@@ -104,7 +106,7 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
@@ -116,11 +118,11 @@ class UtilWorldCommand : SporeCommand() {
             }
 
             else -> {
-                sender.sendErrorMessage("Invalid weather type! Use clear, rain, or thunder.")
+                sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Invalid weather type! Use clear, rain, or thunder.")
                 return
             }
         }
-        sender.sendSuccessMessage("Set weather in ${world.name} to $weatherType")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet weather in ${world.name} to $weatherType")
     }
 
 
@@ -131,12 +133,12 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
         world.time = time
-        sender.sendSuccessMessage("Set time in ${world.name} to $time")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet time in ${world.name} to $time")
     }
 
     @Subcommand("world day")
@@ -146,12 +148,12 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
         world.time = 1000
-        sender.sendSuccessMessage("Set ${world.name} to day")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet ${world.name} to day")
     }
 
     @Subcommand("world night")
@@ -161,12 +163,12 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
         world.time = 13000
-        sender.sendSuccessMessage("Set ${world.name} to night")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSet ${world.name} to night")
     }
 
  */
@@ -176,7 +178,7 @@ class UtilWorldCommand : SporeCommand() {
     fun listWorlds(sender: CommandSender) {
         val worlds = Bukkit.getWorlds()
 
-        sender.sendSuccessMessage("Loaded worlds:")
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fLoaded worlds:")
         worlds.forEach { world ->
             sender.sendMessage("- ".blue() + " ${world.name}".white())
         }
@@ -189,11 +191,11 @@ class UtilWorldCommand : SporeCommand() {
         val world = if (worldName != null) Bukkit.getWorld(worldName) else (sender as? Player)?.world
 
         if (world == null) {
-            sender.sendErrorMessage("World not found!")
+            sender.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "World not found!")
             return
         }
 
-        sender.sendSuccessMessage(
+        sender.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), 
             "World info for ${world.name}: \nSeed=${world.seed} \nEnvironment=${world.environment} \nPlayers=${world.players.size}"
         )
     }

@@ -102,7 +102,7 @@ object ReportService {
             }
         }
 
-        reporter.sendSuccessMessage("Thank you for making a report. Staff has been notified!")
+        reporter.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fThank you for making a report. Staff has been notified!")
         Cooldown.addCooldown("report", reporter.uniqueId)
 
         sameTargetCooldowns.put(
@@ -175,12 +175,12 @@ object ReportService {
 
     fun completeReport(id: String, player: Player, action: ReportAction, silent: Boolean = false) {
         val reportDoc = reportCollection.find(where("id").eq(id)).firstOrNull() ?: run {
-            player.sendErrorMessage("Failed to find report!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to find report!")
             return
         }
 
         val report = Report.fromDocument(reportDoc) ?: run {
-            player.sendErrorMessage("Failed to parse report!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to parse report!")
             return
         }
 
@@ -212,7 +212,7 @@ object ReportService {
                 Perm.REPORT_STAFF
             )
         } else {
-            player.sendSuccessMessage("Successfully resolved the report silently!")
+            player.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully resolved the report silently!")
         }
 
         reportCollection.update(where("id").eq(report.id), report.toDocument())
@@ -232,19 +232,19 @@ object ReportService {
                 UserManager.get(UUID.fromString(report.reporterUuid))?.run {
                     sendMessage(SporeCore.instance.coreConfig.reports.notifyReporter.translate())
                     save()
-                } ?: player.sendErrorMessage("Failed to notify reporter! Please contact an administrator")
+                } ?: player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to notify reporter! Please contact an administrator")
             }
         }
     }
 
     fun reOpenReport(id: String, player: Player){
         val reportDoc = reportCollection.find(where("id").eq(id)).firstOrNull() ?: run {
-            player.sendErrorMessage("Failed to find report!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to find report!")
             return
         }
 
         val report = Report.fromDocument(reportDoc) ?: run {
-            player.sendErrorMessage("Failed to parse report!")
+            player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to parse report!")
             return
         }
 
@@ -269,7 +269,7 @@ object ReportService {
             UserManager.get(UUID.fromString(report.reporterUuid))?.run {
                 sendMessage(msg)
                 save()
-            } ?: player.sendErrorMessage("Failed to notify reporter! Please contact an administrator")
+            } ?: player.sendErrorMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "Failed to notify reporter! Please contact an administrator")
         }
 
     }

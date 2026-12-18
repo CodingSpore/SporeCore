@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "me.clearedSpore"
-version = "2.8.5"
+version = "2.8.5.1"
 
 repositories {
     mavenCentral()
@@ -42,7 +42,7 @@ dependencies {
     }
     implementation("com.github.Exlll.ConfigLib:configlib-yaml:v4.6.1")
     implementation("eu.sporedev:sporeapi-acf:11.1.5")
-    implementation("eu.sporedev:sporeapi-paper:11.1.5")
+    implementation("eu.sporedev:sporeapi-paper:11.1.7")
     implementation("xyz.xenondevs.invui:invui-kotlin:2.5.1")
     compileOnly("org.dizitart:nitrite:4.3.2")
     compileOnly(platform("org.dizitart:nitrite-bom:4.3.2"))

@@ -1,6 +1,7 @@
 package me.clearedSpore.sporeCore.inventory.`object`
 
 import me.clearedSpore.sporeAPI.util.ItemUtil
+import me.clearedSpore.sporeAPI.util.ItemUtil.itemStackFromBase64
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
 import me.clearedSpore.sporeCore.util.doc.DocReader
 import me.clearedSpore.sporeCore.util.doc.DocWriter
@@ -23,7 +24,6 @@ data class InventoryData(
     var rollbackIssuer: String = "",
     var messageID: String = ""
 ) {
-
     fun toDocument(): Document = DocWriter()
         .put("id", id)
         .put("owner", owner)
@@ -39,7 +39,6 @@ data class InventoryData(
         .build()
 
     companion object {
-
         fun fromPlayer(
             player: Player,
             id: String,
@@ -69,9 +68,9 @@ data class InventoryData(
             val id = reader.string("id") ?: throw IllegalArgumentException("Invalid inventory document")
             val owner = reader.string("owner") ?: throw IllegalArgumentException("Invalid inventory document")
 
-            val contents = reader.list("contents").mapNotNull { ItemUtil.itemStackFromBase64(it as? String) }
-            val armor = reader.list("armor").mapNotNull { ItemUtil.itemStackFromBase64(it as? String) }
-            val offhand = ItemUtil.itemStackFromBase64(doc["offhand"] as? String)
+            val contents = reader.list("contents").mapNotNull { itemStackFromBase64OrNull(it as? String) }
+            val armor = reader.list("armor").mapNotNull { itemStackFromBase64OrNull(it as? String) }
+            val offhand = itemStackFromBase64OrNull(doc["offhand"] as? String)
 
             val timestamp = reader.long("timestamp")
             val saveLocation = reader.location("saveLocation")
@@ -95,8 +94,13 @@ data class InventoryData(
                 messageID = messageID
             )
         }
-    }
 
+        fun itemStackFromBase64OrNull(data: String?): ItemStack? = try {
+            itemStackFromBase64(data)
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun formattedLocation(): String {
         val loc = saveLocation ?: return "No location saved"

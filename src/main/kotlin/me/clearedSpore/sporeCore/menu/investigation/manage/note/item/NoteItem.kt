@@ -2,6 +2,7 @@ package me.clearedSpore.sporeCore.menu.investigation.manage.note.item
 
 import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.time.TimeUtil
 import me.clearedSpore.sporeCore.extension.PlayerExtension.uuidStr
@@ -11,6 +12,7 @@ import me.clearedSpore.sporeCore.features.investigation.`object`.note.Note
 import me.clearedSpore.sporeCore.menu.investigation.manage.note.ManageNotesMenu
 import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import me.clearedSpore.sporeCore.util.Util.wrapWithColors
 import org.bukkit.Material
@@ -57,7 +59,7 @@ class NoteItem(
         if (clickType == ClickType.LEFT && (viewer.hasPermission(Perm.INVESTIGATION_ADMIN) || investigation.admin.contains(viewer.uuidStr()))) {
             ConfirmMenu(clicker) {
                 IGService.removeNote(investigation.id, note.id, clicker.uuidStr())
-                clicker.sendSuccessMessage("Successfully removed ${note.name}")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully removed ${note.name}")
                 ManageNotesMenu(investigation.id, clicker).open(clicker)
             }.open(clicker)
         }

@@ -9,6 +9,7 @@ import me.clearedSpore.sporeAPI.util.CC.red
 import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Logger
 import me.clearedSpore.sporeAPI.util.log
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.features.chat.channel.ChatChannelService.chatService
 import me.clearedSpore.sporeCore.features.vanish.VanishService
 import me.clearedSpore.sporeCore.util.Perm
@@ -18,6 +19,7 @@ import org.bukkit.command.ConsoleCommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
+import org.incendo.cloud.annotations.Permission
 
 @CommandAlias("vanish|v")
 @CommandPermission(Perm.VANISH)
@@ -40,7 +42,7 @@ class VanishCommand : SporeCommand() {
             VanishService.toggle(player.uniqueId, true)
             val isVanished = VanishService.isVanished(player.uniqueId)
             player.sendMessage(if (isVanished) "Enabled Vanish".blue() else "Disabled Vanish".red())
-            Logger.log(suffix, sender, Perm.LOG, if (isVanished) "enabled vanish" else "disabled vanish", false)
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), suffix, sender, Perm.LOG, if (isVanished) "enabled vanish" else "disabled vanish", SporeCore.instance.coreConfig.general.senderReceiveStaffLogs)
         } else {
             if (!sender.hasPermission(Perm.VANISH_OTHERS)) {
                 sender.sendMessage("You don't have permission to toggle other players their vanish!".red())
@@ -50,12 +52,12 @@ class VanishCommand : SporeCommand() {
             VanishService.toggle(target.player!!.uniqueId, sender !is ConsoleCommandSender)
             val isVanished = VanishService.isVanished(target.uniqueId)
             sender.sendMessage(if (isVanished) "Enabled Vanish for ${targetSuffix}${target.name}".blue() else "Disabled Vanish for ${targetSuffix}${target.name}".red())
-            Logger.log(
+            Logger.log(SporeCore.instance.coreConfig.general.coloredStaffPrefix.translate(), 
                 suffix,
                 sender,
                 Perm.LOG,
                 if (isVanished) "enabled vanish for ${targetSuffix}${target.name}" else "disabled vanish for ${targetSuffix}${target.name}",
-                false
+                SporeCore.instance.coreConfig.general.senderReceiveStaffLogs
             )
         }
     }

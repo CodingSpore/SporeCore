@@ -4,6 +4,7 @@ import com.sk89q.worldedit.util.report.ReportList
 import me.clearedSpore.sporeAPI.menu.item.Item
 import me.clearedSpore.sporeAPI.task.Tasks
 import me.clearedSpore.sporeAPI.util.CC.blue
+import me.clearedSpore.sporeAPI.util.CC.translate
 import me.clearedSpore.sporeAPI.util.Message.sendSuccessMessage
 import me.clearedSpore.sporeAPI.util.StringUtil.capitalizeFirstLetter
 import me.clearedSpore.sporeAPI.util.time.Duration
@@ -17,6 +18,7 @@ import me.clearedSpore.sporeCore.menu.investigation.manage.report.LinkedReportMe
 import me.clearedSpore.sporeCore.menu.reports.list.ReportListMenu
 import me.clearedSpore.sporeCore.menu.util.confirm.ConfirmMenu
 import me.clearedSpore.sporeAPI.util.ItemBuilder
+import me.clearedSpore.sporeCore.SporeCore
 import me.clearedSpore.sporeCore.util.Perm
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -68,7 +70,7 @@ class LinkedReportItem(
         } else if (clickType == ClickType.RIGHT && clicker.hasPermission(Perm.INVESTIGATION_ADMIN)) {
             ConfirmMenu(clicker) {
                 IGService.removeReport(investigation.id, viewer.safeUuidStr(), report.id)
-                clicker.sendSuccessMessage("Successfully removed report ${report.id} from the investigation.")
+                clicker.sendSuccessMessage(SporeCore.instance.coreConfig.general.coloredPrefix.translate(), "&fSuccessfully removed report ${report.id} from the investigation.")
                 Tasks.run {
                     LinkedReportMenu(investigation.id, clicker).open(clicker)
                 }
