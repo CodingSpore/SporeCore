@@ -505,7 +505,7 @@ data class ChatChannelsConfig(
         "IN ORDER TO TYPE IN ANY CHANNEL THE PLAYER",
         "MUST HAVE THE sporecore.channel.allow PERMISSION!!",
         "Placeholders:",
-        "%player% → Player that sends the message",
+        "%player_name% → Player that sends the message",
         "%message% → The message from the player",
         "%rankprefix% → Vault rank prefix of the player",
         "%ranksuffix% → Vault rank suffix of the player",
@@ -519,7 +519,7 @@ data class ChatChannelsConfig(
             "",
             "sporecore.channel.staff",
             "&b&lStaff",
-            "&b&lStaff &7-> &7(%server_name%) &9%ranksuffix%%player%&f: %message%",
+            "&b&lStaff &7-> &7(%server_name%) &9%ranksuffix%%player_name%&f: %message%",
             listOf("staffchat", "sc"),
             "#"
         ),
@@ -530,7 +530,7 @@ data class ChatChannelsConfig(
             "",
             "sporecore.channel.admin",
             "&c&lAdmin",
-            "&c&lAdmin &7-> &7(%server_name%) &c%ranksuffix%%player%&f: %message%",
+            "&c&lAdmin &7-> &7(%server_name%) &c%ranksuffix%%player_name%&f: %message%",
             listOf("adminchat", "ac"),
             "@"
         )
