@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "me.clearedSpore"
-version = "2.8.5.1"
+version = "2.8.5.2"
 
 repositories {
     mavenCentral()
